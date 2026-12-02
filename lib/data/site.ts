@@ -99,7 +99,7 @@ export const getLatestPhotos = cache(async (lang: Locale, limit: number): Promis
 
 // ------------------------------------------------------------------- news
 
-export type NewsCategory = "lajm" | "akademia" | "intervista" | "klubi" | "komuniteti";
+export type NewsCategory = "lajm" | "akademia" | "intervista" | "klubi" | "komuniteti" | "nderkombetare";
 /** Filters on the Media page: Të gjitha / Sportet / Akademia / Intervista. */
 export type NewsFilter = "sports" | "academy" | "interviews";
 
@@ -113,6 +113,7 @@ export type NewsItem = {
   category: NewsCategory;
   discipline: string | null;
   cover: PhotoRef | null;
+  translated: boolean;
 };
 
 export type Article = NewsItem & { body: string };
@@ -123,17 +124,20 @@ function toNewsItem(r: NewsRow, lang: Locale): NewsItem {
   return {
     slug: r.slug as string,
     title: pick(r, "title", lang)!,
-    excerpt: pick(r, "excerpt", lang),
+    excerpt: (r[`excerpt_${lang}`] as string | null) || null,
     date: formatDate(r.published_at, lang),
     shortDate: formatShortDate(r.published_at, lang),
     publishedAt: r.published_at.toISOString(),
     category: r.category as NewsCategory,
-    discipline: pick(r, "d_name", lang),
+    discipline: (r[`d_name_${lang}`] as string | null) || null,
     cover: r.cover ? toPhotoRef(r.cover, lang) : null,
+    translated: r.translated === true,
   };
 }
 
-const NEWS_COLUMNS = `n.slug, n.title_sq, n.title_en, n.excerpt_sq, n.excerpt_en, n.published_at, n.category,
+const ENGLISH_NEWS = "(nullif(btrim(n.title_en), '') IS NOT NULL AND nullif(btrim(n.body_en), '') IS NOT NULL)";
+const PUBLIC_NEWS = "n.published_at <= now() AND n.slug NOT LIKE 'shembull-%' AND n.body_sq NOT LIKE '%Ky është një artikull shembull për prezantimin e faqes.%'";
+const NEWS_COLUMNS = `n.slug, n.title_sq, n.title_en, n.excerpt_sq, n.excerpt_en, n.published_at, n.category, ${ENGLISH_NEWS} AS translated,
   d.name_sq AS d_name_sq, d.name_en AS d_name_en, ${coverSelect("n.cover_photo_id")}`;
 
 const NEWS_FILTERS: Record<NewsFilter, string> = {
@@ -143,15 +147,16 @@ const NEWS_FILTERS: Record<NewsFilter, string> = {
 };
 
 export const getNews = cache(
-  async (lang: Locale, limit = 24, opts: { filter?: NewsFilter; disciplineId?: number } = {}): Promise<NewsItem[]> => {
+  async (lang: Locale, limit = 24, opts: { filter?: NewsFilter; disciplineId?: number; category?: NewsCategory } = {}): Promise<NewsItem[]> => {
     await connection();
     const rows = await query<NewsRow>(
       `SELECT ${NEWS_COLUMNS} FROM news n LEFT JOIN disciplines d ON d.id = n.discipline_id
-       WHERE n.published_at <= now()
+       WHERE ${PUBLIC_NEWS} ${lang === "en" ? `AND ${ENGLISH_NEWS}` : ""}
          ${opts.filter ? `AND ${NEWS_FILTERS[opts.filter]}` : ""}
          AND ($2::int IS NULL OR n.discipline_id = $2)
-       ORDER BY n.published_at DESC LIMIT $1`,
-      [limit, opts.disciplineId ?? null],
+         AND ($3::text IS NULL OR n.category::text = $3)
+       ORDER BY n.published_at DESC, n.id DESC LIMIT $1`,
+      [limit, opts.disciplineId ?? null, opts.category ?? null],
     );
     return rows.map((r) => toNewsItem(r, lang));
   },
@@ -161,11 +166,11 @@ export const getArticle = cache(async (slug: string, lang: Locale): Promise<Arti
   await connection();
   const [r] = await query<NewsRow>(
     `SELECT ${NEWS_COLUMNS}, n.body_sq, n.body_en FROM news n LEFT JOIN disciplines d ON d.id = n.discipline_id
-     WHERE n.slug = $1 AND n.published_at <= now()`,
+     WHERE n.slug = $1 AND ${PUBLIC_NEWS} ${lang === "en" ? `AND ${ENGLISH_NEWS}` : ""}`,
     [slug],
   );
   if (!r) return null;
-  return { ...toNewsItem(r, lang), body: pick(r, "body", lang) ?? "" };
+  return { ...toNewsItem(r, lang), body: (r[`body_${lang}`] as string | null) ?? "" };
 });
 
 // --------------------------------------------------------------- fixtures
@@ -175,6 +180,8 @@ export type Fixture = {
   discipline: { slug: string; name: string };
   home: string;
   away: string;
+  eventName: string | null;
+  notes: string | null;
   isHome: boolean;
   date: string;
   /** "12 nëntor 2026" */
@@ -213,6 +220,8 @@ function toFixture(r: Record<string, unknown>, lang: Locale): Fixture {
     discipline: { slug: r.d_slug as string, name: pick(r, "d_name", lang)! },
     home: isHome ? CLUB : opponent,
     away: isHome ? opponent : CLUB,
+    eventName: (r.event_name as string | null | undefined) ?? null,
+    notes: (r[`notes_${lang}`] as string | null) ?? null,
     isHome,
     date: formatDate(starts, lang, true),
     day: part({ day: "numeric", month: "long", year: "numeric" }),
@@ -232,17 +241,18 @@ function toFixture(r: Record<string, unknown>, lang: Locale): Fixture {
 }
 
 const FIXTURE_COLUMNS = `f.*, d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en`;
-const FIXTURE_FROM = `FROM fixtures f JOIN disciplines d ON d.id = f.discipline_id WHERE d.is_published`;
+const FIXTURE_FROM = `FROM fixtures f JOIN disciplines d ON d.id = f.discipline_id
+  WHERE d.is_published AND f.notes_sq IS DISTINCT FROM 'SHEMBULL'`;
+const UPCOMING = "(f.status = 'scheduled' AND f.starts_at >= now() OR f.status = 'live' AND f.starts_at >= now() - interval '4 hours')";
 
 /** Next match and latest result, for the home page card. */
 export const getNextAndLast = cache(async (lang: Locale) => {
   await connection();
   const [[next], [last]] = await Promise.all([
     query(
-      `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status IN ('scheduled', 'live')
-         AND f.starts_at >= now() - interval '4 hours' ORDER BY f.starts_at LIMIT 1`,
+      `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND ${UPCOMING} ORDER BY f.starts_at LIMIT 1`,
     ),
-    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status = 'finished' ORDER BY f.starts_at DESC LIMIT 1`),
+    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status = 'finished' AND f.starts_at <= now() ORDER BY f.starts_at DESC LIMIT 1`),
   ]);
   return { next: next ? toFixture(next, lang) : null, last: last ? toFixture(last, lang) : null };
 });
@@ -254,7 +264,7 @@ export const getFixturesForMonth = cache(
     const rows = await query(
       `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM}
          AND f.starts_at >= make_timestamptz($1, $2, 1, 0, 0, 0, '${TZ}')
-         AND f.starts_at <  make_timestamptz($1, $2, 1, 0, 0, 0, '${TZ}') + interval '1 month'
+         AND f.starts_at <  (make_date($1, $2, 1) + interval '1 month') AT TIME ZONE '${TZ}'
          AND ($3::text[] IS NULL OR d.slug = ANY($3))
        ORDER BY f.starts_at`,
       [year, month, slugs],
@@ -267,8 +277,7 @@ export const getFixturesForMonth = cache(
 export async function getDisciplineFixtures(lang: Locale, disciplineId: number) {
   await connection();
   const rows = await query(
-    `(SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.discipline_id = $1 AND f.status <> 'finished'
-        AND f.starts_at >= now() - interval '4 hours' ORDER BY f.starts_at LIMIT 4)
+    `(SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.discipline_id = $1 AND ${UPCOMING} ORDER BY f.starts_at LIMIT 4)
      UNION ALL
      (SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.discipline_id = $1 AND f.status = 'finished'
         ORDER BY f.starts_at DESC LIMIT 4)`,
@@ -279,7 +288,7 @@ export async function getDisciplineFixtures(lang: Locale, disciplineId: number) 
 
 export async function getFixtureForCalendar(id: number) {
   await connection();
-  const [r] = await query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.id = $1 AND f.status <> 'cancelled'`, [id]);
+  const [r] = await query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.id = $1 AND f.status NOT IN ('cancelled', 'postponed')`, [id]);
   return r ? toFixture(r, "sq") : null;
 }
 
@@ -287,8 +296,8 @@ export async function getFixtureForCalendar(id: number) {
 export async function getUpcomingForCalendar(slugs: string[] | null) {
   await connection();
   const rows = await query(
-    `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status IN ('scheduled', 'live', 'postponed')
-       AND f.starts_at >= now() - interval '4 hours' AND ($1::text[] IS NULL OR d.slug = ANY($1))
+    `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND ${UPCOMING}
+       AND ($1::text[] IS NULL OR d.slug = ANY($1))
      ORDER BY f.starts_at LIMIT 500`,
     [slugs],
   );
@@ -305,6 +314,7 @@ export type Program = {
   ageMin: number | null;
   ageMax: number | null;
   schedule: string | null;
+  venue: string | null;
   fee: string | null;
   coach: string | null;
   cover: PhotoRef | null;
@@ -313,7 +323,7 @@ export type Program = {
 export const getPrograms = cache(async (lang: Locale): Promise<Program[]> => {
   await connection();
   const rows = await query<Record<string, unknown> & { cover: PhotoRow | null }>(
-    `SELECT a.*, d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en,
+    `SELECT a.*, d.venue AS discipline_venue, d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en,
        CASE WHEN ${personVisible("pe")} THEN pe.full_name END AS coach_name,
        (SELECT json_build_object(${PHOTO_COLUMNS("cp")
          .split(", ")
@@ -333,7 +343,8 @@ export const getPrograms = cache(async (lang: Locale): Promise<Program[]> => {
     discipline: { slug: r.d_slug as string, name: pick(r, "d_name", lang)! },
     ageMin: r.age_min as number | null,
     ageMax: r.age_max as number | null,
-    schedule: pick(r, "schedule", lang),
+    schedule: (r[`schedule_${lang}`] as string | null) ?? null,
+    venue: (r.venue as string | null) ?? (r.discipline_venue as string | null),
     fee: r.fee_text as string | null,
     coach: r.coach_name as string | null,
     cover: r.cover ? toPhotoRef(r.cover, lang) : null,
@@ -449,7 +460,7 @@ export async function search(lang: Locale, q: string): Promise<SearchResults> {
     ),
     query<NewsRow>(
       `SELECT ${NEWS_COLUMNS} FROM news n LEFT JOIN disciplines d ON d.id = n.discipline_id
-       WHERE n.published_at <= now() AND (${norm("n.title_sq")} LIKE $1 OR ${norm("coalesce(n.title_en, '')")} LIKE $1
+       WHERE ${PUBLIC_NEWS} ${lang === "en" ? `AND ${ENGLISH_NEWS}` : ""} AND (${norm("n.title_sq")} LIKE $1 OR ${norm("coalesce(n.title_en, '')")} LIKE $1
          OR ${norm("coalesce(n.excerpt_sq, '')")} LIKE $1 OR ${norm("coalesce(n.excerpt_en, '')")} LIKE $1)
        ORDER BY n.published_at DESC LIMIT 12`,
       [needle],

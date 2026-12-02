@@ -10,12 +10,13 @@ import { Icon, type IconName } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCoaches, getDisciplines } from "@/lib/data/sports";
 import { getHeroPhoto, getPrograms } from "@/lib/data/site";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/akademia">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: `${dict.nav.academy} · KS Tirana`, description: dict.academy.hero.subtitle };
+  return pageMetadata(lang, "/akademia", `${dict.nav.academy} · KS Tirana`, dict.academy.hero.subtitle);
 }
 
 const VALUE_ICONS: IconName[] = ["users", "chart", "trophy"];
@@ -52,7 +53,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
         size="md"
       >
         <Link href={`/${lang}/akademia/apliko`} className="btn btn-primary !normal-case !tracking-normal !text-base">
-          {a.hero.cta}
+          {dict.audit.home.academy}
           <Icon name="arrowRight" className="h-4 w-4" />
         </Link>
       </PhotoPageHero>
@@ -66,7 +67,9 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
             subtitle={a.discover.subtitle}
             agesLabel={a.discover.ages}
             ageGroups={a.discover.ageGroups}
-            programs={programs.map((p) => ({ slug: p.slug, name: p.name, photo: p.cover ?? coverOf(p.discipline.slug) }))}
+            allAges={dict.audit.academy.all}
+            empty={dict.audit.academy.empty}
+            programs={programs.map((p) => ({ slug: p.slug, name: p.name, ageMin: p.ageMin, ageMax: p.ageMax, photo: p.cover ?? coverOf(p.discipline.slug) }))}
           />
         </div>
       </section>

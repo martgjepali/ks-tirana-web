@@ -1,12 +1,27 @@
 import Image from "next/image";
 import { query } from "@/lib/db/pool";
-import { Card } from "@/components/admin/ui";
-import { ConfirmButton, MultiUpload, SubmitButton } from "@/components/admin/client";
-import { editMagazinePage, uploadMagazinePage } from "./magazine-actions";
+import { Card, Field, Input } from "@/components/admin/ui";
+import { ConfirmButton, ImageInput, MultiUpload, SubmitButton } from "@/components/admin/client";
+import { editMagazinePage, saveMagazinePdf, uploadMagazinePage } from "./magazine-actions";
 
 export async function MagazinePages({ id }: { id: number }) {
-  const pages = await query<{ id: number; image_url: string }>("SELECT id, image_url FROM magazine_pages WHERE issue_id = $1 ORDER BY sort_order, id", [id]);
+  const [pages, [issue]] = await Promise.all([
+    query<{ id: number; image_url: string }>("SELECT id, image_url FROM magazine_pages WHERE issue_id = $1 ORDER BY sort_order, id", [id]),
+    query<{ pdf_url: string | null }>("SELECT pdf_url FROM magazine_issues WHERE id = $1", [id]),
+  ]);
   return (
+    <>
+    <div id="pdf">
+      <Card title="PDF i revistës">
+        <form action={saveMagazinePdf.bind(null, id)} className="space-y-4">
+          <ImageInput name="file" accept="application/pdf" current={issue?.pdf_url} label="Ngarko PDF" />
+          <Field label="Ose vendos lidhjen publike të PDF-së" hint="Lëreni bosh dhe ruani për të hequr PDF-në. Për skedarë të mëdhenj përdorni lidhjen publike.">
+            <Input type="url" name="pdf_url" defaultValue={issue?.pdf_url?.startsWith("http") ? issue.pdf_url : ""} />
+          </Field>
+          <SubmitButton>Ruaj PDF-në</SubmitButton>
+        </form>
+      </Card>
+    </div>
     <div id="faqet">
       <Card title="Faqet e revistës">
         <MultiUpload upload={uploadMagazinePage.bind(null, id)} label="Ngarko faqet" maxEdge={2200} />
@@ -26,5 +41,6 @@ export async function MagazinePages({ id }: { id: number }) {
         </ol>
       </Card>
     </div>
+    </>
   );
 }

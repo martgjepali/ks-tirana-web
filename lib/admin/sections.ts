@@ -72,17 +72,18 @@ const sections: Record<string, Section> = {
     list: `SELECT t.id, t.title_sq, t.published_at, d.name_sq AS discipline FROM news t ${withDiscipline} ORDER BY t.updated_at DESC, t.id DESC`,
   },
   ndeshjet: {
-    title: "Ndeshjet & kalendari", singular: "Ndeshje", table: "fixtures", name: "opponent",
+    title: "Ndeshjet & kalendari", singular: "Aktivitet", table: "fixtures", name: "entry_name",
     fields: [
-      discipline(), { key: "opponent", label: "Kundërshtari", required: true },
+      discipline(), { key: "opponent", label: "Kundërshtari", hint: "Për ndeshjet mes dy ekipeve." },
+      { key: "event_name", label: "Emri i garës", hint: "Për kampionate, turne ose gara pa kundërshtar." },
       { key: "starts_at", label: "Data dhe ora (Tiranë)", kind: "datetime", required: true }, status(FIXTURE_STATUSES),
       { key: "venue", label: "Vendi" }, { key: "competition", label: "Gara" },
       { key: "score_for", label: "Pikët e Tiranës", kind: "number", min: 0, max: 32767 },
       { key: "score_against", label: "Pikët e kundërshtarit", kind: "number", min: 0, max: 32767 },
-      pair("notes", "Shënime"), { key: "is_home", label: "Ndeshje në shtëpi", kind: "check", initial: true },
+      pair("notes", "Shënime ose rezultat i garës"), { key: "is_home", label: "Ndeshje në shtëpi", kind: "check", initial: true },
     ],
-    columns: [{ key: "opponent", label: "Kundërshtari" }, disciplineColumn, { key: "starts_at", label: "Data", kind: "date" }, { key: "score", label: "Rezultati" }, statusColumn(FIXTURE_STATUSES)],
-    list: `SELECT t.id, t.opponent, t.starts_at, t.status, d.name_sq AS discipline,
+    columns: [{ key: "entry_name", label: "Aktiviteti" }, disciplineColumn, { key: "starts_at", label: "Data", kind: "date" }, { key: "score", label: "Rezultati" }, statusColumn(FIXTURE_STATUSES)],
+    list: `SELECT t.id, coalesce(t.event_name, t.opponent) AS entry_name, t.starts_at, t.status, d.name_sq AS discipline,
       CASE WHEN t.score_for IS NOT NULL THEN concat(t.score_for, ' : ', t.score_against) END AS score
       FROM fixtures t ${withDiscipline} ORDER BY t.starts_at DESC, t.id DESC`,
   },
@@ -125,6 +126,7 @@ const sections: Record<string, Section> = {
       pair("name", "Emri", true, "text"), discipline(), slug, pair("description", "Përshkrimi"),
       { key: "age_min", label: "Mosha minimale", kind: "number", min: 3, max: 25 },
       { key: "age_max", label: "Mosha maksimale", kind: "number", min: 3, max: 25 }, pair("schedule", "Orari"),
+      { key: "venue", label: "Vendi i stërvitjes" },
       { key: "coach_person_id", label: "Trajneri", kind: "select", options: "coaches" },
       { key: "fee_text", label: "Tarifa" }, order, published(),
     ],
@@ -180,7 +182,7 @@ const sections: Record<string, Section> = {
     fields: [
       { key: "number", label: "Numri", kind: "number", required: true, min: 1 },
       pair("date", "Data e botimit", false, "text"), { key: "cover_url", label: "Kopertina", kind: "image", required: true },
-      published(true),
+      published(),
     ],
     columns: [{ key: "number", label: "Numri" }, { key: "date_sq", label: "Data e botimit" }, publication],
     list: "SELECT t.id, t.number, t.date_sq, t.is_published FROM magazine_issues t ORDER BY t.number DESC",
@@ -193,7 +195,7 @@ export function detailSql(section: Section) {
   const times = section.fields.filter((f) => f.kind === "datetime").map((f) => `${time(f.key)} AS ${f.key}`);
   const extras = section.table === "academy_applications" ? [
     "d.name_sq AS discipline", "a.name_sq AS programme",
-  ] : [];
-  const join = extras.length ? `${withDiscipline} LEFT JOIN academy_programs a ON a.id = t.program_id` : "";
+  ] : section.table === "fixtures" ? ["coalesce(t.event_name, t.opponent) AS entry_name"] : [];
+  const join = section.table === "academy_applications" ? `${withDiscipline} LEFT JOIN academy_programs a ON a.id = t.program_id` : "";
   return `SELECT ${["t.*", ...times, ...extras].join(", ")} FROM ${section.table} t ${join} WHERE t.id = $1`;
 }

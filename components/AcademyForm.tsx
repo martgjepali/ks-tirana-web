@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
+import Link from "next/link";
 import { submitApplication, type FormState } from "@/app/actions/forms";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
@@ -29,6 +30,7 @@ export function AcademyForm({
       </div>
     );
   }
+  if (!programs.length) return <p className="text-ink/75">{dict.audit.academy.unavailable}</p>;
 
   return (
     <form action={action} className="relative">
@@ -80,7 +82,14 @@ export function AcademyForm({
         </Field>
       </div>
 
-      <button type="submit" disabled={pending} className="btn btn-primary mt-7 min-w-56 !justify-start !text-base !normal-case !tracking-normal">
+      <div className="mt-6 border-y border-line py-4">
+        <p id="academy-privacy" className="text-sm text-ink/80">{dict.audit.academy.privacy} <Link href={`/${lang}/privatesia`} className="font-semibold text-blue-600 underline">{dict.audit.nav.privacy}</Link></p>
+        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm font-semibold text-strong">
+          <input type="checkbox" required name="guardian" aria-describedby="academy-privacy" className="h-5 w-5 shrink-0 accent-blue-500" />
+          {dict.audit.academy.guardian}
+        </label>
+      </div>
+      <button type="submit" disabled={pending} className="btn btn-primary mt-5 !justify-start !text-base !normal-case !tracking-normal">
         {pending ? f.submitting : f.submit}
       </button>
       <p className="mt-4 text-xs text-ink/60">{f.required}</p>

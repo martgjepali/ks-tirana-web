@@ -5,12 +5,13 @@ import { getDictionary, hasLocale } from "../../dictionaries";
 import { getPrograms } from "@/lib/data/site";
 import { AcademyForm } from "@/components/AcademyForm";
 import { Reveal } from "@/components/motion/Reveal";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/akademia/apliko">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: `${dict.academy.apply.title} · KS Tirana` };
+  return pageMetadata(lang, "/akademia/apliko", `${dict.academy.apply.title} · KS Tirana`, dict.audit.academy.privacy);
 }
 
 /** "Formulari i regjistrimit" — client's final design, page 25. */
@@ -29,6 +30,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
   const programDetails = [
     { label: f.ageRange, text: ageRange },
     { label: f.schedule, text: selected?.schedule },
+    { label: dict.sports.detail.venue, text: selected?.venue },
     { label: f.coach, text: selected?.coach },
     { label: f.fee, text: selected?.fee },
   ].filter(({ text }) => text);
@@ -68,7 +70,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
                 )}
               </section>
             )}
-            <div className="border border-line bg-[#eef3fa] p-6 [:root[data-theme=dark]_&]:bg-surface">
+            {programs.length > 0 && <div className="border border-line bg-[#eef3fa] p-6 [:root[data-theme=dark]_&]:bg-surface">
               <h2 className="text-2xl font-extrabold text-strong">{f.programs}</h2>
               <ul className="mt-4 space-y-2.5">
                 {programs.map((p) => (
@@ -83,7 +85,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
             <div className="bg-navy-900 p-6 text-white">
               <h2 className="text-2xl font-extrabold">{f.after}</h2>
               <p className="mt-3 text-white/90">{f.afterBody}</p>

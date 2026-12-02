@@ -24,6 +24,7 @@ export const NEWS_CATEGORIES = [
   { value: "intervista", label: "Intervistë" },
   { value: "klubi", label: "Klubi" },
   { value: "komuniteti", label: "Komuniteti" },
+  { value: "nderkombetare", label: "Marrëdhënie dhe projekte ndërkombëtare" },
 ];
 
 export const PRODUCT_CATEGORIES = [

@@ -3,108 +3,63 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { getShowcasePhotos } from "@/lib/data/site";
 import { getMagazineIssues } from "@/lib/data/club";
 import { FlipBook, type MagazinePage } from "@/components/FlipBook";
-import { EmptyState } from "@/components/EmptyState";
 import { Icon } from "@/components/Icons";
-import { Reveal } from "@/components/motion/Reveal";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/revista">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const dict = await getDictionary(lang);
-  return { title: `${dict.nav.magazine} “${dict.magazine.title}” · KS Tirana`, description: dict.magazine.body };
+  const [dict, [issue]] = await Promise.all([getDictionary(lang), getMagazineIssues(lang)]);
+  return pageMetadata(lang, "/revista", `${dict.magazine.title} · KS Tirana`, dict.magazine.body, { image: issue?.cover });
 }
 
-/** Revista "Ne jemi Tirona" — client's final design, page 28 (magazine with turning pages). */
-export default async function MagazinePage({ params, searchParams }: PageProps<"/[lang]/revista">) {
+export default async function Magazine({ params, searchParams }: PageProps<"/[lang]/revista">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const requested = Number((await searchParams).numri);
   const [dict, issues] = await Promise.all([getDictionary(lang), getMagazineIssues(lang)]);
   const m = dict.magazine;
-  const issue = issues.find((i) => i.number === requested) ?? issues[0];
-
-  if (!issue) {
-    return (
-      <section className="bg-paper py-16">
-        <div className="wrap">
-          <EmptyState icon="book" text={m.body} />
-        </div>
-      </section>
-    );
-  }
-
-  // Pages uploaded in admin; until an issue has pages, club photos stand in (MVP example).
-  const fallback = issue.pages.length === 0
-    ? await getShowcasePhotos(lang, { orientation: "portrait", limit: 6, offset: (issue.number - 1) * 6 })
-    : [];
-  const coverAlt = `${m.title} — ${m.issue.replace("{n}", String(issue.number))}`;
-  const pages: MagazinePage[] = [
-    { kind: "image", src: issue.cover, alt: coverAlt },
-    ...issue.pages.map((src, i) => ({ kind: "image" as const, src, alt: `${coverAlt} — ${i + 2}` })),
-    ...fallback.map((photo) => ({ kind: "photo" as const, photo, caption: m.pageCaption })),
+  const t = dict.audit.magazine;
+  const latest = issues[0];
+  const issue = issues.find(({ number }) => number === requested) ?? latest;
+  const issueLabel = issue && m.issue.replace("{n}", String(issue.number));
+  const pages: MagazinePage[] = issue ? [
+    { kind: "image", src: issue.cover, alt: issueLabel || m.title },
+    ...issue.pages.map((src, i) => ({ kind: "image" as const, src, alt: `${issueLabel} · ${i + 2}` })),
     { kind: "back", title: m.coverTitle },
-  ];
-  const labels = { read: m.read, close: m.close, prev: m.prev, next: m.next, page: m.page };
-
+  ] : [];
+  const links = issues.slice(1);
   return (
-    <section className="bg-navy-900 text-white">
-      <div className="wrap grid grid-cols-1 gap-10 py-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,2fr)] lg:py-16">
-        <FlipBook
-          pages={pages}
-          labels={labels}
-          trigger={
-            <button type="button" className="group block w-full max-w-sm bg-white p-1.5 text-left shadow-2xl transition hover:-translate-y-1" aria-label={m.read}>
-              <Image unoptimized src={issue.cover} alt={coverAlt} width={543} height={724} priority className="h-auto w-full" />
-            </button>
-          }
-        />
-
-        <div className="flex flex-col">
-          <Reveal className="lg:pt-10">
-            <p className="text-sm font-bold uppercase tracking-wide text-sky-300">
-              {m.eyebrow} · {m.issue.replace("{n}", String(issue.number))}
-              {issue.date && <> · {issue.date}</>}
-            </p>
-            <h1 className="display mt-6 text-5xl normal-case lg:text-[4rem]">{m.title}</h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/90">{m.body}</p>
-            <div className="mt-8">
-              <FlipBook
-                pages={pages}
-                labels={labels}
-                trigger={
-                  <button type="button" className="btn btn-primary !text-base !normal-case !tracking-normal">
-                    <Icon name="book" className="h-5 w-5" />
-                    {m.read}
-                  </button>
-                }
-              />
-            </div>
-          </Reveal>
-
-          {issues.length > 1 && (
-            <div className="mt-12 lg:ml-auto lg:mt-auto lg:w-[30rem]">
-              <ul className="grid grid-cols-4 gap-2">
-                {[...issues].sort((a, b) => a.number - b.number).map((i) => (
-                  <li key={i.id}>
-                    <Link
-                      href={`/${lang}/revista?numri=${i.number}`}
-                      aria-current={i.number === issue.number ? "true" : undefined}
-                      title={`${m.issue.replace("{n}", String(i.number))}${i.date ? ` · ${i.date}` : ""}`}
-                      className="flex aspect-[4/5] items-center justify-center bg-white text-6xl font-black italic text-blue-500 transition hover:-translate-y-1 aria-[current=true]:ring-4 aria-[current=true]:ring-sky-300"
-                    >
-                      {i.number}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 bg-[#eef3fa] px-5 py-2 text-xl font-extrabold text-strong">{m.previous}</p>
-            </div>
-          )}
+    <div className="bg-navy-900 text-white">
+      <section className={`wrap grid items-center gap-8 py-12 lg:py-16 ${issue ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)]" : ""}`}>
+        <div>
+          <h1 className="display max-w-3xl text-5xl sm:text-6xl lg:text-7xl">{m.title}</h1>
+          <p className="mt-4 text-xl font-semibold text-sky-300">{t.intro}</p>
+          <p className="mt-4 max-w-lg text-white/90">{m.body}</p>
+          {issue ? (
+            <>
+              <p className="mt-6 font-bold">{[issueLabel, issue.date].filter(Boolean).join(" · ")}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {issue.pages.length > 0 && <FlipBook pages={pages} labels={{ read: t.read, close: m.close, prev: m.prev, next: m.next, page: m.page }}
+                  trigger={<button className="btn btn-primary" type="button"><Icon name="book" className="h-5 w-5" />{t.read}</button>} />}
+                {issue.pdfUrl && <a href={issue.pdfUrl} className="btn btn-ghost-light" download target="_blank" rel="noreferrer"><Icon name="download" className="h-5 w-5" />{t.download}</a>}
+              </div>
+            </>
+          ) : <p className="mt-6 border-t border-white/20 pt-5 font-bold">{t.teaser}</p>}
         </div>
-      </div>
-    </section>
+        {issue && <Image src={issue.cover} alt={issueLabel || m.title} width={540} height={720} unoptimized priority className="mx-auto max-h-[32rem] w-auto max-w-full object-contain" />}
+      </section>
+      {links.length > 0 && (
+        <section className="wrap border-t border-white/20 py-8">
+          <h2 className="text-xl font-extrabold">{t.previous}</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {links.map((i) => <li key={i.id}><Link className="btn btn-ghost-light" aria-current={i.id === issue?.id ? "page" : undefined} href={`/${lang}/revista?numri=${i.number}`}>{m.issue.replace("{n}", String(i.number))}</Link></li>)}
+            {latest?.id !== issue?.id && <li><Link className="btn btn-ghost-light" href={`/${lang}/revista`}>{m.issue.replace("{n}", String(latest.number))}</Link></li>}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }

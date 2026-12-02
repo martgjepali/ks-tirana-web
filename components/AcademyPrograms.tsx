@@ -15,6 +15,8 @@ export function AcademyPrograms({
   subtitle,
   agesLabel,
   ageGroups,
+  allAges,
+  empty,
   programs,
 }: {
   lang: string;
@@ -22,10 +24,15 @@ export function AcademyPrograms({
   subtitle: string;
   agesLabel: string;
   ageGroups: string[];
-  programs: { slug: string; name: string; photo: PhotoRef | null }[];
+  allAges: string;
+  empty: string;
+  programs: { slug: string; name: string; ageMin: number | null; ageMax: number | null; photo: PhotoRef | null }[];
 }) {
   const [age, setAge] = useState(0);
-  const ageParam = ["6-8", "9-12", "13-15", "16-18"][age];
+  const ranges = [[6, 8], [9, 12], [13, 15], [16, 18]];
+  const range = ranges[age - 1];
+  const available = range ? programs.filter((p) => (p.ageMin !== null || p.ageMax !== null)
+    && (p.ageMin ?? 0) <= range[1] && (p.ageMax ?? Infinity) >= range[0]) : programs;
 
   return (
     <div>
@@ -37,7 +44,7 @@ export function AcademyPrograms({
         <div>
           <p className="text-sm font-bold text-strong">{agesLabel}</p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={agesLabel}>
-            {ageGroups.map((g, i) => (
+            {[allAges, ...ageGroups].map((g, i) => (
               <button
                 key={g}
                 type="button"
@@ -55,9 +62,9 @@ export function AcademyPrograms({
       </div>
 
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {programs.map((p) => (
+        {available.map((p) => (
           <li key={p.slug}>
-            <Link href={`/${lang}/akademia/apliko?programi=${p.slug}&mosha=${ageParam}`} className="group block overflow-hidden bg-navy-900">
+            <Link href={`/${lang}/akademia/apliko?programi=${p.slug}`} className="group block overflow-hidden bg-navy-900">
               {p.photo ? (
                 <MediaImage photo={p.photo} alt="" sizes="(min-width: 1024px) 23vw, 48vw" className="aspect-[16/7] [&_img]:duration-500 group-hover:[&_img]:scale-110" position="center 30%" />
               ) : (
@@ -73,6 +80,7 @@ export function AcademyPrograms({
           </li>
         ))}
       </ul>
+      {available.length === 0 && <p className="mt-4 text-ink/75" role="status">{empty}</p>}
     </div>
   );
 }

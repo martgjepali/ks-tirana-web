@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { submitMessage, type FormState } from "@/app/actions/forms";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
@@ -47,6 +48,7 @@ export function ContactForm({ dict, lang, defaultSubject }: { dict: Dictionary; 
         <span className={label}>{f.message} *</span>
         <textarea name="message" required rows={5} placeholder={f.messagePlaceholder} className="field mt-1.5 resize-none" />
       </label>
+      <p className="text-sm text-ink/80 sm:col-span-2">{dict.audit.contact.privacy} <Link href={`/${lang}/privatesia`} className="font-semibold text-blue-600 underline">{dict.audit.nav.privacy}</Link></p>
       <div className="sm:col-span-2">
         <button type="submit" disabled={pending} className="btn btn-primary min-w-56 !justify-start !text-base !normal-case !tracking-normal">
           {pending ? f.submitting : f.submit}

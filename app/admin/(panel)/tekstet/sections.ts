@@ -21,6 +21,7 @@ export const TEXT_SECTIONS: Record<string, string> = {
   team: "Ekipi i disiplinës",
   magazine: "Revista",
   partners: "Partnerët",
+  audit: "Informacioni dhe njoftimet e faqes",
   formErrors: "Mesazhet e formularëve",
 };
 

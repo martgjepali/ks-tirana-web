@@ -23,6 +23,7 @@ async function allowed(form: string): Promise<boolean> {
   const ipHash = createHash("sha256").update(`${salt}:${ip}`).digest("hex");
   return transaction(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`forms:${form}:${ipHash}`]);
+    await client.query("DELETE FROM form_submissions_log WHERE created_at < now() - interval '1 day'");
     const { rows: [row] } = await client.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM form_submissions_log WHERE form = $1 AND ip_hash = $2 AND created_at > now() - interval '1 hour'`,
       [form, ipHash],
@@ -45,6 +46,7 @@ const Application = z.object({
   parent_name: text(120),
   phone: text(40),
   email: z.string().trim().email().max(160),
+  guardian: z.literal("on"),
   locale,
 });
 
@@ -63,7 +65,7 @@ export async function submitApplication(_: FormState, formData: FormData): Promi
        FROM academy_programs a JOIN disciplines d ON d.id = a.discipline_id
        WHERE a.slug = $1 AND a.is_published AND d.is_published
        RETURNING id`,
-      [d.program, d.child_name, birthYear, d.parent_name, d.phone, d.email, [`Datëlindja: ${d.birth_date}`, d.experience].filter(Boolean).join("\n"), d.locale],
+      [d.program, d.child_name, birthYear, d.parent_name, d.phone, d.email, [`Datëlindja: ${d.birth_date}`, "Aplikanti madhor ose kujdestari ligjor u konfirmua.", d.experience].filter(Boolean).join("\n"), d.locale],
     );
     return application ? { status: "done" } : { status: "error", message: "invalid" };
   } catch (error) {

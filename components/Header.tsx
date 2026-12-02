@@ -12,7 +12,7 @@ import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 /**
  * Header from the client's final design: thin navy bar ("KLUBI SPORTIV TIRANA" /
  * "THEMELUAR 15 GUSHT 1920"), then crest + KS TIRANA and the menu
- * Disiplinat · Akademia · Kalendari · Lajme · Revista · Klubi · Partnerët · Kontakt · SQ / EN · Shop.
+ * Disiplinat · Akademia · Kalendari · Lajme · Revista · Klubi · Partnerët · Kontakt · SQ / EN.
  */
 export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const pathname = usePathname();
@@ -50,14 +50,17 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     { href: `/${lang}/sportet`, label: n.sports },
     { href: `/${lang}/akademia`, label: n.academy },
     { href: `/${lang}/kalendari`, label: n.calendar },
-    { href: `/${lang}/lajme`, label: n.media },
+    { href: `/${lang}/lajme`, label: n.media, children: [
+      { href: `/${lang}/lajme`, label: n.media },
+      { href: `/${lang}/media`, label: dict.audit.nav.mediaCenter },
+    ] },
     { href: `/${lang}/revista`, label: n.magazine },
     {
       href: `/${lang}/klubi`,
       label: n.club,
       children: [
         { href: `/${lang}/klubi`, label: n.history },
-        { href: `/${lang}/klubi/drejtimi`, label: n.management },
+        { href: `/${lang}/nderkombetare`, label: dict.audit.nav.international },
       ],
     },
     { href: `/${lang}/partneret`, label: n.partners },
@@ -141,13 +144,6 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               );
             })}
             {langSwitch}
-            <Link
-              href={`/${lang}/dyqani`}
-              aria-current={isActive(`/${lang}/dyqani`) ? "page" : undefined}
-              className={`text-[0.95rem] font-bold transition-colors ${isActive(`/${lang}/dyqani`) ? "text-blue-500" : "text-strong hover:text-blue-500"}`}
-            >
-              {n.shop}
-            </Link>
             <ThemeToggle label={dict.header.theme} />
           </nav>
 

@@ -1,228 +1,119 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { getFixturesForMonth, getHeroPhoto, TZ } from "@/lib/data/site";
-import { SPORT_GROUPS } from "@/lib/sport-groups";
-import { whatsappLink } from "@/lib/club";
+import { getDisciplines } from "@/lib/data/sports";
+import { getFixturesForMonth, getHeroPhoto, TZ, type Fixture } from "@/lib/data/site";
 import { getSiteSettings } from "@/lib/data/club";
-import { MediaImage } from "@/components/MediaImage";
+import { whatsappLink } from "@/lib/club";
 import { Icon } from "@/components/Icons";
-import { Reveal } from "@/components/motion/Reveal";
+import { MediaImage } from "@/components/MediaImage";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, pageUrl } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/kalendari">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const dict = await getDictionary(lang);
-  return { title: `${dict.calendar.hero.title[0]} · KS Tirana`, description: dict.calendar.hero.subtitle };
+  const c = (await getDictionary(lang)).calendar;
+  return pageMetadata(lang, "/kalendari", `${c.hero.title[0]} · KS Tirana`, c.hero.subtitle);
 }
 
-/** Chips shown directly (as in the design); the rest sit under "Disiplina të tjera". */
-const MAIN = ["basketboll", "volejboll", "atletike", "not"];
-
-type Month = { y: number; m: number };
-const key = ({ y, m }: Month) => `${y}-${String(m).padStart(2, "0")}`;
-const shift = ({ y, m }: Month, by: number): Month => {
-  const d = new Date(Date.UTC(y, m - 1 + by, 1));
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 };
-};
-
-function thisMonth(): Month {
-  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" }).format(new Date()).split("-");
-  return { y: Number(y), m: Number(m) };
+function rows(fixtures: Fixture[], labels: Record<Fixture["status"], string>, vs: string, calendar: string) {
+  return (
+    <ul className="mt-4 divide-y divide-line border-y border-line">
+      {fixtures.map((f) => (
+        <li key={f.id} id={`aktiviteti-${f.id}`} className="grid gap-2 py-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-start">
+          <time dateTime={f.startsAt} className="font-bold text-blue-600">{f.dayMonth} · {f.time}</time>
+          <div className="min-w-0">
+            <p className="text-sm text-ink/70">{[f.discipline.name, f.competition].filter(Boolean).join(" · ")}</p>
+            <p className="font-extrabold break-words text-strong">{f.eventName ?? `${f.home} ${f.score ?? vs} ${f.away}`}</p>
+            {f.venue && <p className="mt-1 text-sm text-ink/75">{f.venue}</p>}
+            {f.notes && <p className="mt-1 whitespace-pre-line text-sm text-ink/75">{f.notes}</p>}
+          </div>
+          <div className="flex items-center gap-3 sm:justify-end">
+            <span className="bg-surface px-2 py-1 text-xs font-bold text-strong">{labels[f.status]}</span>
+            {f.status === "scheduled" && <a href={`/api/fixtures/${f.id}/ics`} className="grid h-11 w-11 place-items-center text-blue-600" aria-label={calendar}><Icon name="download" className="h-5 w-5" /></a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-/** "KALENDARI" — client's final design, page 26. */
 export default async function CalendarPage({ params, searchParams }: PageProps<"/[lang]/kalendari">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const sp = await searchParams;
-  const group = SPORT_GROUPS.find((g) => g.key === sp.sport) ?? null;
-  const match = typeof sp.muaji === "string" ? /^(\d{4})-(\d{2})$/.exec(sp.muaji) : null;
-  const month: Month =
-    match && Number(match[2]) >= 1 && Number(match[2]) <= 12 ? { y: Number(match[1]), m: Number(match[2]) } : thisMonth();
-
-  const [dict, fixtures, photoA, photoB, settings] = await Promise.all([
-    getDictionary(lang),
-    getFixturesForMonth(lang, month.y, month.m, group?.slugs ?? null),
-    getHeroPhoto(lang, "basketboll-meshkuj", 2),
-    getHeroPhoto(lang, "volejboll-femra", 3),
-    getSiteSettings(),
+  const now = new Date();
+  const formatted = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" }).format(now);
+  const [year, month] = (typeof sp.muaji === "string" && /^(19\d{2}|2\d{3})-(0[1-9]|1[0-2])$/.test(sp.muaji) ? sp.muaji : formatted).split("-").map(Number);
+  const [dict, disciplines, hero, settings] = await Promise.all([
+    getDictionary(lang), getDisciplines(lang), getHeroPhoto(lang, "basketboll-meshkuj", 2), getSiteSettings(),
   ]);
-  const TICKETS = settings.tickets;
+  const selected = disciplines.find((d) => d.slug === sp.disiplina);
+  const fixtures = await getFixturesForMonth(lang, year, month, selected ? [selected.slug] : null);
   const c = dict.calendar;
-
-  const href = (next: { sport?: string | null; month?: Month }) => {
-    const q = new URLSearchParams();
-    const s = next.sport === undefined ? group?.key : next.sport;
-    if (s) q.set("sport", s);
-    q.set("muaji", key(next.month ?? month));
-    return `/${lang}/kalendari?${q}#kalendari`;
-  };
-  const monthName = (mm: Month) => {
-    const s = new Intl.DateTimeFormat(lang === "sq" ? "sq-AL" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-      new Date(Date.UTC(mm.y, mm.m - 1, 1)),
-    );
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  };
-
-  // Month grid: Monday-first weeks, match days highlighted.
-  const firstWeekday = (new Date(Date.UTC(month.y, month.m - 1, 1)).getUTCDay() + 6) % 7;
-  const daysInMonth = new Date(Date.UTC(month.y, month.m, 0)).getUTCDate();
-  const matchDays = new Set(fixtures.map((f) => f.dayOfMonth));
-  const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const others = SPORT_GROUPS.filter((g) => !MAIN.includes(g.key));
-  const otherActive = group && !MAIN.includes(group.key);
+  const t = dict.audit.calendar;
+  const upcoming = fixtures.filter((f) => (f.status === "scheduled" && Date.parse(f.startsAt) >= +now) || (f.status === "live" && Date.parse(f.startsAt) >= +now - 14400000));
+  const results = fixtures.filter((f) => f.status === "finished" && Date.parse(f.startsAt) <= +now).reverse();
+  const postponed = fixtures.filter((f) => f.status === "postponed" || f.status === "cancelled");
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const monthKey = (d: Date) => d.toISOString().slice(0, 7);
+  const monthLink = (step: number) => `/${lang}/kalendari?muaji=${monthKey(new Date(Date.UTC(year, month - 1 + step, 1)))}${selected ? `&disiplina=${selected.slug}` : ""}#kalendari`;
+  const monthLabel = new Intl.DateTimeFormat(lang === "sq" ? "sq-AL" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(start);
+  const structured = upcoming.filter((f) => f.status === "scheduled" && f.venue).map((f) => ({
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: f.eventName ?? `${f.home} ${c.vs} ${f.away}`,
+    startDate: f.startsAt,
+    sport: f.discipline.name,
+    location: { "@type": "Place", name: f.venue },
+    url: `${pageUrl(lang, "/kalendari")}?muaji=${monthKey(start)}#aktiviteti-${f.id}`,
+  }));
 
   return (
     <>
-      <section className="bg-navy-900 text-white">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Reveal className="px-6 flex items-center py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+3rem))]">
-            <h1 className="display text-6xl lg:text-[5.25rem]">{c.hero.title[0]}</h1>
-          </Reveal>
-          <div className="grid grid-cols-2">
-            {[photoA, photoB].map((p, i) =>
-              p ? (
-                <MediaImage key={i} photo={p} alt="" sizes="(min-width: 1024px) 25vw, 50vw" priority className="min-h-[200px] lg:min-h-[290px]" position="center 30%" />
-              ) : (
-                <div key={i} className="bg-navy-800" />
-              ),
-            )}
-          </div>
+      {structured.length > 0 && <JsonLd data={structured} />}
+      <section className="grid bg-navy-900 text-white lg:grid-cols-2">
+        <div className="flex flex-col justify-center px-6 py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
+          <h1 className="display text-5xl sm:text-6xl">{c.hero.title[0]}</h1>
+          <p className="mt-4 max-w-lg text-white/90">{c.hero.subtitle}</p>
         </div>
+        {hero && <MediaImage photo={hero} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="min-h-48 lg:min-h-72" position="center 30%" />}
       </section>
-
-      <section id="kalendari" className="scroll-mt-28 bg-paper py-6 lg:py-8">
-        <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
-          <div className="min-w-0">
-            <nav className="flex flex-wrap gap-2" aria-label={c.filterSport}>
-              {[{ key: null as string | null, label: c.all }, ...MAIN.map((k) => ({ key: k, label: SPORT_GROUPS.find((s) => s.key === k)!.name[lang] }))].map(
-                (chip) => (
-                  <Link
-                    key={chip.key ?? "all"}
-                    href={href({ sport: chip.key })}
-                    aria-current={(group?.key ?? null) === chip.key ? "true" : undefined}
-                    className="min-w-20 bg-[#eef3fa] px-4 py-2.5 text-[1.05rem] font-bold text-strong transition hover:bg-blue-500/15 aria-[current=true]:bg-blue-500 aria-[current=true]:text-white [:root[data-theme=dark]_&]:bg-surface"
-                  >
-                    {chip.label}
-                  </Link>
-                ),
-              )}
-              <details className="group relative">
-                <summary
-                  aria-current={otherActive ? "true" : undefined}
-                  className="flex cursor-pointer list-none items-center gap-1.5 bg-[#eef3fa] px-4 py-2.5 text-[1.05rem] font-bold text-strong aria-[current=true]:bg-blue-500 aria-[current=true]:text-white [&::-webkit-details-marker]:hidden [:root[data-theme=dark]_&]:bg-surface"
-                >
-                  {otherActive ? group!.name[lang] : c.others}
-                  <Icon name="chevronDown" className="h-4 w-4 transition group-open:rotate-180" />
-                </summary>
-                <ul className="absolute left-0 top-full z-20 mt-1 min-w-52 border border-line bg-card py-1 shadow-[var(--shadow-card)]">
-                  {others.map((g) => (
-                    <li key={g.key}>
-                      <Link href={href({ sport: g.key })} className="block px-4 py-2 font-semibold text-strong hover:bg-surface hover:text-blue-500">
-                        {g.name[lang]}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </nav>
-
-            <h2 className="mt-6 text-3xl font-extrabold text-strong">{c.upcoming}</h2>
-            {fixtures.length > 0 ? (
-              <ul className="mt-4 space-y-2">
-                {fixtures.map((f) => {
-                  const teams = `${f.home} ${c.vs} ${f.away}`;
-                  return (
-                    <li
-                      key={f.id}
-                      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-6 gap-y-1.5 bg-[#eef3fa] px-4 py-3 md:grid-cols-[6.5rem_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] [:root[data-theme=dark]_&]:bg-surface"
-                    >
-                      <time dateTime={f.startsAt} className="text-lg font-bold text-blue-500">
-                        {f.dayMonth}
-                      </time>
-                      <span className="text-lg font-bold text-strong">{f.discipline.name}</span>
-                      <span className="col-span-2 text-ink/70 md:col-span-1">
-                        {f.status === "finished" && f.score ? (
-                          <>
-                            {f.home} <strong className="text-strong">{f.score}</strong> {f.away}
-                          </>
-                        ) : (
-                          <span>
-                            {teams} · {f.time}
-                          </span>
-                        )}
-                      </span>
-                      {f.venue && (
-                        <span className="col-span-2 flex items-center gap-2 text-ink/70 md:col-span-1">
-                          <Icon name="pin" className="h-5 w-5 shrink-0 text-red-600" />
-                          {f.venue}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="mt-4 bg-[#eef3fa] px-6 py-12 text-center text-ink/60 [:root[data-theme=dark]_&]:bg-surface">{c.empty}</p>
-            )}
-          </div>
-
-          <aside className="space-y-5">
-            {/* Month calendar */}
-            <div className="bg-[#eef3fa] p-6 [:root[data-theme=dark]_&]:bg-surface">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-extrabold text-strong">{monthName(month)}</h2>
-                <div className="flex gap-3 text-blue-500">
-                  <Link href={href({ month: shift(month, -1) })} aria-label={c.prevMonth} className="p-1 hover:text-blue-600">
-                    <Icon name="chevronRight" className="h-4 w-4 rotate-180" />
-                  </Link>
-                  <Link href={href({ month: shift(month, 1) })} aria-label={c.nextMonth} className="p-1 hover:text-blue-600">
-                    <Icon name="chevronRight" className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-7 gap-y-1.5 text-center">
-                {c.weekdays.map((w, i) => (
-                  <span key={i} className="py-1 text-sm font-bold text-ink/60">
-                    {w}
-                  </span>
-                ))}
-                {cells.map((d, i) => (
-                  <span key={i} className="flex h-9 items-center justify-center">
-                    {d !== null && (
-                      <span className={`flex h-8 w-8 items-center justify-center font-bold ${matchDays.has(d) ? "bg-blue-500 text-white" : "text-strong"}`}>
-                        {d}
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Tickets */}
-            <div className="flex items-center gap-3">
-              {TICKETS.images.map((src, i) => (
-                <a key={i} href={whatsappLink(TICKETS.whatsapp, c.tickets.message)} target="_blank" rel="noreferrer" className="w-[30%] shrink-0 transition hover:-translate-y-1">
-                  <Image unoptimized src={src} alt={c.tickets.alt} width={326} height={435} className="h-auto w-full" />
-                </a>
-              ))}
-              <a
-                href={whatsappLink(TICKETS.whatsapp, c.tickets.message)}
-                target="_blank"
-                rel="noreferrer"
-                className="ml-auto flex aspect-square w-[34%] flex-col items-center justify-center rounded-full bg-[#c9d3e0] text-center text-sm font-extrabold uppercase leading-tight text-strong transition hover:bg-blue-500 hover:text-white"
-              >
-                <Icon name="whatsapp" className="mb-1 h-5 w-5" />
-                {c.tickets.reserve.map((l) => (
-                  <span key={l}>{l}</span>
-                ))}
-              </a>
-            </div>
-          </aside>
+      <section id="kalendari" className="wrap wrap-medium scroll-mt-24 py-8 lg:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+          <form action={`/${lang}/kalendari#kalendari`} className="flex w-full items-end gap-2 sm:w-auto">
+            <input type="hidden" name="muaji" value={monthKey(start)} />
+            <label className="min-w-0 flex-1 text-sm font-bold text-strong">
+              {c.filterSport}
+              <select name="disiplina" className="field mt-1 block" defaultValue={selected?.slug ?? ""}>
+                <option value="">{c.all}</option>
+                {disciplines.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+              </select>
+            </label>
+            <button className="btn btn-ghost min-h-11" type="submit">{t.filter}</button>
+          </form>
+          <nav className="flex items-center gap-3 text-sm font-extrabold text-strong" aria-label={t.month}>
+            <Link href={monthLink(-1)} aria-label={c.prevMonth} className="grid h-11 w-11 place-items-center border border-line text-blue-600"><Icon name="chevronRight" className="h-5 w-5 rotate-180" /></Link>
+            <span className="capitalize">{monthLabel}</span>
+            <Link href={monthLink(1)} aria-label={c.nextMonth} className="grid h-11 w-11 place-items-center border border-line text-blue-600"><Icon name="chevronRight" className="h-5 w-5" /></Link>
+          </nav>
         </div>
+        <section className="pt-7">
+          <h2 className="text-2xl font-extrabold text-strong sm:text-3xl">{c.upcoming}</h2>
+          {upcoming.length ? rows(upcoming, t.status, c.vs, t.addCalendar) : <p className="mt-3 text-ink/75">{t.emptyUpcoming}</p>}
+          {settings.tickets.enabled && upcoming.some((f) => !f.eventName) && (
+            <a className="btn btn-primary mt-5" href={whatsappLink(settings.tickets.whatsapp, c.tickets.message)} target="_blank" rel="noreferrer">
+              <Icon name="ticket" className="h-5 w-5" />{c.tickets.reserve.join(" ")}
+            </a>
+          )}
+        </section>
+        <section className="pt-8">
+          <h2 className="text-2xl font-extrabold text-strong sm:text-3xl">{t.results}</h2>
+          {results.length ? rows(results, t.status, c.vs, t.addCalendar) : <p className="mt-3 text-ink/75">{t.emptyResults}</p>}
+        </section>
+        {postponed.length > 0 && <section className="pt-8"><h2 className="text-2xl font-extrabold text-strong">{t.changes}</h2>{rows(postponed, t.status, c.vs, t.addCalendar)}</section>}
       </section>
     </>
   );

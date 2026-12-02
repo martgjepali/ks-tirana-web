@@ -87,9 +87,14 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
         if (!id) values.set("author_id", user.id);
       }
       if (sectionKey === "ndeshjet") {
+        const event = values.get("event_name");
+        if (Boolean(event) === Boolean(values.get("opponent"))) {
+          throw new AdminError("Plotësoni kundërshtarin për një ndeshje ose emrin për një garë.");
+        }
         const hasFor = values.get("score_for") !== null;
         const hasAgainst = values.get("score_against") !== null;
-        if (hasFor !== hasAgainst || (values.get("status") === "finished" && !hasFor)) {
+        if (event && (hasFor || hasAgainst)) throw new AdminError("Shkruani rezultatin e garës te shënimet.");
+        if (hasFor !== hasAgainst || (!event && values.get("status") === "finished" && !hasFor)) {
           throw new AdminError("Plotësoni të dyja pikët për një rezultat. Rezultati është i detyrueshëm për ndeshjet e përfunduara.");
         }
       }
@@ -153,6 +158,7 @@ export async function deleteEntry(sectionKey: string, routeId: string) {
       if (!row) throw new AdminError("Ky element nuk ekziston më.");
       const files: string[] = section.fields.filter((f) => f.kind === "image").map((f) => row[f.key]);
       if (sectionKey === "revista") {
+        if (row.pdf_url) files.push(row.pdf_url);
         const { rows } = await client.query<{ image_url: string }>("SELECT image_url FROM magazine_pages WHERE issue_id = $1", [id]);
         files.push(...rows.map((p) => p.image_url));
       }

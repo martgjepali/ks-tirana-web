@@ -11,6 +11,7 @@ import { InlineScript } from "@/components/InlineScript";
 import { Splash } from "@/components/Splash";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { getSiteSettings } from "@/lib/data/club";
+import { siteIndexable, siteOrigin } from "@/lib/seo";
 
 // Handwritten accents ("Sot më mirë se dje").
 const caveat = Caveat({
@@ -37,6 +38,8 @@ export async function generateMetadata({
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
   return {
+    metadataBase: new URL(siteOrigin),
+    robots: { index: siteIndexable, follow: siteIndexable },
     title: dict.meta.title,
     description: dict.meta.description,
   };
@@ -74,7 +77,7 @@ export default async function RootLayout({
           <ViewTransition update="page" enter="page" exit="page" default="none">
             <main className="flex-1">{children}</main>
           </ViewTransition>
-          <Footer lang={lang} dict={dict} socials={settings.socials} />
+          <Footer lang={lang} dict={dict} settings={settings} />
         </MotionProvider>
       </body>
     </html>

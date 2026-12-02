@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { getClubStats, getHeroPhoto, getShowcasePhotos } from "@/lib/data/site";
+import { getHeroPhoto, getShowcasePhotos } from "@/lib/data/site";
 import { MediaImage } from "@/components/MediaImage";
 import { HistoryTimeline } from "@/components/HistoryTimeline";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
-import { Counter } from "@/components/motion/Counter";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/klubi">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: `${dict.nav.history} · KS Tirana`, description: dict.history.hero.body };
+  return pageMetadata(lang, "/klubi", `${dict.nav.history} · KS Tirana`, dict.history.hero.body);
 }
 
 /** Archive-style photos for the three cards (Legjendat, Trofetë, Rekordet). */
@@ -21,20 +21,13 @@ const CARD_FROM = ["basketboll-meshkuj", "mundje-e-lire", "atletike"];
 export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, hero, quotePhoto, stats, ...cardSets] = await Promise.all([
+  const [dict, hero, quotePhoto, ...cardSets] = await Promise.all([
     getDictionary(lang),
     getHeroPhoto(lang, "volejboll-meshkuj"),
     getHeroPhoto(lang, "volejboll-femra", 2),
-    getClubStats(),
     ...CARD_FROM.map((d) => getShowcasePhotos(lang, { discipline: d, orientation: "portrait", limit: 1 })),
   ]);
   const h = dict.history;
-  const numbers = [
-    { value: "1920", label: h.numbers.founded },
-    { value: String(stats.disciplines), label: h.numbers.disciplines },
-    { value: String(stats.people), label: h.numbers.people },
-    { value: String(stats.photos), label: h.numbers.photos },
-  ];
 
   return (
     <>
@@ -121,22 +114,6 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
         </div>
       </section>
 
-      {/* KS Tirana in numbers */}
-      <section className="bg-navy-900 py-12 text-white lg:py-14">
-        <div className="wrap">
-          <h2 className="section-label text-white">{h.numbers.title}</h2>
-          <dl className="mt-8 grid grid-cols-2 gap-8 lg:grid-cols-4">
-            {numbers.map((x) => (
-              <div key={x.label}>
-                <dd className="font-display text-4xl font-extrabold text-sky-300 lg:text-5xl">
-                  <Counter value={x.value} />
-                </dd>
-                <dt className="mt-2 text-sm text-white/70">{x.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
     </>
   );
 }

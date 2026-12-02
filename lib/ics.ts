@@ -14,7 +14,7 @@ export function buildIcs(fixtures: Fixture[], calendarName: string) {
       `DTSTAMP:${now}`,
       `DTSTART:${stamp(start)}`,
       `DTEND:${stamp(end)}`,
-      `SUMMARY:${text(`${f.home} – ${f.away} (${f.discipline.name})`)}`,
+      `SUMMARY:${text(`${f.eventName ?? `${f.home} – ${f.away}`} (${f.discipline.name})`)}`,
       ...(f.venue ? [`LOCATION:${text(f.venue)}`] : []),
       ...(f.competition ? [`DESCRIPTION:${text(f.competition)}`] : []),
       "END:VEVENT",

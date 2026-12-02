@@ -394,7 +394,8 @@
       "akademia": "Akademia",
       "intervista": "Intervista",
       "klubi": "Klubi",
-      "komuniteti": "Komuniteti"
+      "komuniteti": "Komuniteti",
+      "nderkombetare": "Projekte ndërkombëtare"
     },
     "photos": {
       "title": "Foto të fundit",
@@ -745,5 +746,105 @@
     "invalid": "Kontrolloni fushat e shënuara dhe provoni përsëri.",
     "limit": "Keni dërguar shumë kërkesa. Provoni përsëri pas pak.",
     "server": "Dërgimi nuk u krye. Provoni përsëri pas pak."
+  },
+  "audit": {
+    "nav": {
+      "mediaCenter": "Qendra për median",
+      "international": "Projektet ndërkombëtare",
+      "privacy": "Privatësia"
+    },
+    "home": {
+      "slogan": "Një klub. Shumë disiplina. Një identitet.",
+      "multisport": "Me rrënjë në traditë, KS Tirana bashkon sportistë, trajnerë dhe breza kampionësh në shumë disiplina sportive.",
+      "academy": "Bashkohu me Akademinë e KS Tiranës",
+      "photoPrevious": "Fotoja e mëparshme",
+      "photoNext": "Fotoja tjetër",
+      "photos": "Sportistët e KS Tiranës"
+    },
+    "magazine": {
+      "intro": "Historitë pas ngjyrave.",
+      "teaser": "Numri i parë është në përgatitje.",
+      "download": "Shkarko PDF",
+      "read": "Lexo online",
+      "previous": "Numrat e mëparshëm"
+    },
+    "calendar": {
+      "results": "Rezultatet",
+      "changes": "Aktivitete të shtyra ose të anuluara",
+      "emptyUpcoming": "Nuk ka aktivitete të ardhshme për këtë përzgjedhje.",
+      "emptyResults": "Nuk ka ende rezultate për këtë përzgjedhje.",
+      "filter": "Filtro",
+      "month": "Zgjidh muajin",
+      "addCalendar": "Shto në kalendar",
+      "status": {
+        "scheduled": "Planifikuar",
+        "live": "Në zhvillim",
+        "finished": "Përfunduar",
+        "postponed": "Shtyrë",
+        "cancelled": "Anuluar"
+      }
+    },
+    "academy": {
+      "all": "Të gjitha moshat",
+      "empty": "Nuk ka programe të publikuara për këtë grupmoshë.",
+      "unavailable": "Programet që pranojnë aplikime do të shfaqen këtu.",
+      "guardian": "Konfirmoj se jam aplikanti madhor ose prindi apo kujdestari ligjor i aplikantit të mitur.",
+      "privacy": "KS Tirana përdor të dhënat e formularit për të shqyrtuar aplikimin dhe për t’ju kontaktuar. Ju lutemi mos përfshini të dhëna shëndetësore."
+    },
+    "contact": {
+      "privacy": "KS Tirana përdor të dhënat e formularit për të shqyrtuar kërkesën dhe për t’ju përgjigjur.",
+      "map": "Shiko në Google Maps",
+      "academy": "Akademia",
+      "partnerships": "Partneritetet",
+      "press": "Media",
+      "general": "Administrata"
+    },
+    "privacy": {
+      "title": "Privatësia në formularët e faqes",
+      "description": "Si i përdor KS Tirana të dhënat e aplikimeve dhe mesazheve të dërguara nga kjo faqe.",
+      "applications": "Aplikimet në Akademi",
+      "messages": "Mesazhet e kontaktit",
+      "safeguards": "Qasja dhe mbrojtja",
+      "access": "Aplikimet dhe mesazhet ruhen në sistemin e administrimit të faqes. Stafi me llogari të autorizuar mund t’i shqyrtojë. Për të kufizuar spam-in, faqja ruan përkohësisht shenja teknike të koduara të dërgesave.",
+      "questions": "Për pyetje ose kërkesa për të dhënat tuaja, kontaktoni KS Tiranën."
+    },
+    "media": {
+      "title": "Qendra për median",
+      "description": "Njoftime, fotografi dhe materiale për gazetarët.",
+      "photos": "Fotot e klubit",
+      "press": "Njoftimet dhe lajmet",
+      "pressContact": "Kontakto për median",
+      "kit": "Paketa për median (PDF)",
+      "logos": "Logot zyrtare",
+      "guidelines": "Udhëzuesi i identitetit",
+      "archive": "Arkivi zyrtar i fotografive"
+    },
+    "international": {
+      "title": "Marrëdhënie dhe projekte ndërkombëtare",
+      "description": "Njoftime për bashkëpunimet dhe projektet ndërkombëtare të KS Tiranës.",
+      "empty": "Njoftimet për projektet do të publikohen këtu."
+    },
+    "partners": {
+      "institutional": "Mbështetja institucionale",
+      "official": "Sponsorët dhe partnerët zyrtarë",
+      "international": "Rrjeti ndërkombëtar",
+      "projects": "Shiko bashkëpunimet e klubit",
+      "body": "Ndërtoni me ne të ardhmen e sportit."
+    },
+    "footer": {
+      "club": "Klubi",
+      "sports": "Sportet",
+      "media": "Media",
+      "contact": "Kontakt",
+      "join": "Apliko në Akademi",
+      "location": "Tiranë, Shqipëri"
+    },
+    "news": {
+      "share": "Shpërndaje artikullin",
+      "filter": "Filtro",
+      "discipline": "Disiplina",
+      "allDisciplines": "Të gjitha disiplinat",
+      "press": "Njoftime të klubit"
+    }
   }
 }

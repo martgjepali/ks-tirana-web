@@ -394,7 +394,8 @@
       "akademia": "Academy",
       "intervista": "Interview",
       "klubi": "Club",
-      "komuniteti": "Community"
+      "komuniteti": "Community",
+      "nderkombetare": "International projects"
     },
     "photos": {
       "title": "Latest photos",
@@ -745,5 +746,105 @@
     "invalid": "Please check the highlighted fields and try again.",
     "limit": "Too many submissions. Please try again later.",
     "server": "Sending failed. Please try again in a moment."
+  },
+  "audit": {
+    "nav": {
+      "mediaCenter": "Media centre",
+      "international": "International projects",
+      "privacy": "Privacy"
+    },
+    "home": {
+      "slogan": "One club. Multiple sports. One identity.",
+      "multisport": "Rooted in tradition and driven by ambition, KS Tirana brings together athletes, coaches and generations of champions across multiple sporting disciplines.",
+      "academy": "Join KS Tirana Academy",
+      "photoPrevious": "Previous photo",
+      "photoNext": "Next photo",
+      "photos": "KS Tirana athletes"
+    },
+    "magazine": {
+      "intro": "The stories behind the colours.",
+      "teaser": "The first edition is in preparation.",
+      "download": "Download PDF",
+      "read": "Read online",
+      "previous": "Previous issues"
+    },
+    "calendar": {
+      "results": "Results",
+      "changes": "Postponed or cancelled events",
+      "emptyUpcoming": "There are no upcoming events for this selection.",
+      "emptyResults": "There are no results for this selection yet.",
+      "filter": "Filter",
+      "month": "Choose month",
+      "addCalendar": "Add to calendar",
+      "status": {
+        "scheduled": "Scheduled",
+        "live": "Live",
+        "finished": "Finished",
+        "postponed": "Postponed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "academy": {
+      "all": "All ages",
+      "empty": "No programmes are published for this age group.",
+      "unavailable": "Programmes accepting applications will appear here.",
+      "guardian": "I confirm that I am the adult applicant or the parent or legal guardian of an applicant under 18.",
+      "privacy": "KS Tirana uses these details to review the application and contact you. Please leave out any medical information."
+    },
+    "contact": {
+      "privacy": "KS Tirana uses the details in this form to handle your enquiry and reply to you.",
+      "map": "View on Google Maps",
+      "academy": "Academy",
+      "partnerships": "Partnerships",
+      "press": "Media",
+      "general": "Administration"
+    },
+    "privacy": {
+      "title": "Privacy on this website",
+      "description": "How KS Tirana uses information submitted through its academy and contact forms.",
+      "applications": "Academy applications",
+      "messages": "Contact messages",
+      "safeguards": "Access and safeguards",
+      "access": "Applications and messages are stored in the site’s administration system for authorised staff to review. The site temporarily records hashed technical identifiers to limit spam.",
+      "questions": "Contact KS Tirana with questions or requests about your personal information."
+    },
+    "media": {
+      "title": "Media centre",
+      "description": "Club announcements, photographs and resources for journalists.",
+      "photos": "Club photography",
+      "press": "Club announcements and news",
+      "pressContact": "Contact the club for press enquiries",
+      "kit": "Media kit (PDF)",
+      "logos": "Official logos",
+      "guidelines": "Brand guidelines",
+      "archive": "Official photo archive"
+    },
+    "international": {
+      "title": "International relations and projects",
+      "description": "Updates on KS Tirana’s international partnerships and projects.",
+      "empty": "Updates on international projects will appear here."
+    },
+    "partners": {
+      "institutional": "Institutional support",
+      "official": "Official sponsors and partners",
+      "international": "International network",
+      "projects": "Explore the club’s projects",
+      "body": "Build the future of sport with us."
+    },
+    "footer": {
+      "club": "The club",
+      "sports": "Sports",
+      "media": "Media",
+      "contact": "Contact",
+      "join": "Join the Academy",
+      "location": "Tirana, Albania"
+    },
+    "news": {
+      "share": "Share this article",
+      "filter": "Filter",
+      "discipline": "Discipline",
+      "allDisciplines": "All disciplines",
+      "press": "Club announcements"
+    }
   }
 }

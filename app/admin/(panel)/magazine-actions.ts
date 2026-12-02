@@ -1,9 +1,25 @@
 "use server";
 
 import { requireStaff } from "@/lib/admin/session";
-import { AdminError, messageFor, run } from "@/lib/admin/form";
-import { removeUpload, saveImage, withUploads } from "@/lib/admin/uploads";
+import { AdminError, messageFor, opt, run, webUrl } from "@/lib/admin/form";
+import { removeUpload, saveImage, savePdf, withUploads } from "@/lib/admin/uploads";
 import { transaction } from "@/lib/db/pool";
+
+export async function saveMagazinePdf(issueId: number, form: FormData) {
+  await requireStaff();
+  await run(`/admin/revista/${issueId}#pdf`, async () => {
+    const replaced = await withUploads(async (client, undo) => {
+      const { rows: [issue] } = await client.query<{ pdf_url: string | null }>("SELECT pdf_url FROM magazine_issues WHERE id = $1 FOR UPDATE", [issueId]);
+      if (!issue) throw new AdminError("Ky numër i revistës nuk ekziston më.");
+      const upload = await savePdf(form.get("file"));
+      if (upload) undo(() => removeUpload(upload));
+      const url = upload ?? webUrl(opt(form, "pdf_url"), "Lidhja e PDF-së");
+      await client.query("UPDATE magazine_issues SET pdf_url = $2 WHERE id = $1", [issueId, url]);
+      return url === issue.pdf_url ? null : issue.pdf_url;
+    });
+    await removeUpload(replaced);
+  });
+}
 
 export async function uploadMagazinePage(issueId: number, form: FormData) {
   await requireStaff();

@@ -1,7 +1,7 @@
 # KS Tirana — website
 
 Official site of Klubi Sportiv Tirana: disciplines, athletes, photo archive, news, calendar,
-academy and shop, in Albanian (`/sq`) and English (`/en`). Next.js 16, Postgres, Tailwind 4.
+academy and magazine, in Albanian (`/sq`) and English (`/en`). Next.js 16, Postgres, Tailwind 4.
 The build plan and decisions are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Local development
@@ -54,20 +54,30 @@ npm.cmd run dev
 ```
 
 Open `http://localhost:3000/admin` and enter the temporary password printed by the create command.
-Change it under **Fjalëkalimi im**. Staff can then create accounts from **Përdoruesit**. Running
+Change it under **Fjalëkalimi im**. Administrators can then create accounts from **Përdoruesit**. Running
 `admin:create` for an existing email resets that account's password.
 
 News with an empty publication date stays in draft. Times in the news and fixture editors are
 Tirana time. Confirm consent before publishing a person. Saved public content is read on the next
 request. The academy and contact forms deliver submissions to the staff inboxes.
 
+Administrators can read academy applications and contact messages and manage staff accounts.
+Editors can maintain public content and change their own password. English news requires an English
+title and article body. Complete the English excerpt in the same editor when it should appear on cards.
+Publish the first magazine issue after uploading its actual cover and adding its pages or PDF.
+
 ### Before deploying to Vercel
 
-1. Run the migrations against the live Neon database **before deploying this code**. This release
-   needs `0007_admin_content.sql` and `0008_contact_staff_notes.sql`.
+1. Run the migrations against the live Neon database **before deploying this code**. The audit release
+   needs `0009_public_audit.sql` and `0010_staff_and_public_settings.sql`.
+   The Vercel Production build checks for pending migrations and stops before deploying if any are missing.
 2. Set `BETTER_AUTH_SECRET` and the production `BETTER_AUTH_URL` in Vercel. Connect the private
    Blob store for persistent uploads.
 3. Create the first live staff account against the same Neon database.
+
+Keep `SITE_INDEXABLE` off during the alpha. When the club approves the official launch, set
+`PUBLIC_SITE_URL` to the approved HTTPS domain and set `SITE_INDEXABLE=true` for Production, then deploy.
+The public sitemap includes published content and athlete profiles with confirmed consent.
 
 In a dedicated PowerShell session with `DEPLOY_DATABASE_URL` set privately to a writable live
 Neon connection string:

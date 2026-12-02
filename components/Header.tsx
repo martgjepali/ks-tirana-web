@@ -3,21 +3,23 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
+
+type HeaderDictionary = Pick<Dictionary, "header" | "nav"> & { audit: Pick<Dictionary["audit"], "nav"> };
 
 /**
  * Header from the client's final design: thin navy bar ("KLUBI SPORTIV TIRANA" /
  * "THEMELUAR 15 GUSHT 1920"), then crest + KS TIRANA and the menu
  * Disiplinat · Akademia · Kalendari · Lajme · Revista · Klubi · Partnerët · Kontakt · SQ / EN.
  */
-export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -36,11 +38,19 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [open]);
 
@@ -76,7 +86,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           {code === lang ? (
             <span aria-current="true">{code.toUpperCase()}</span>
           ) : (
-            <Link href={`/${code}${rest}`} hrefLang={code} className="text-ink/50 transition hover:text-blue-500">
+            <Link href={`/${code}${code === "en" && rest.startsWith("/lajme/") ? "/lajme" : rest}`} hrefLang={code} className="text-ink/50 transition hover:text-blue-500">
               {code.toUpperCase()}
             </Link>
           )}
@@ -150,6 +160,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <div className="flex items-center gap-2 xl:hidden">
             <ThemeToggle label={dict.header.theme} />
             <button
+              ref={menuButton}
               type="button"
               aria-label={dict.header.menu}
               aria-expanded={open}
@@ -161,7 +172,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               {[-7, 0, 7].map((y, i) => (
                 <span
                   key={y}
-                  className="absolute h-[2px] w-6 rounded-full bg-current transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                  className="absolute h-[2px] w-6 rounded-full bg-current motion-safe:transition-[transform,opacity] motion-safe:duration-200"
                   style={{
                     transform: open ? (i === 1 ? "scaleX(0)" : `rotate(${i === 0 ? 45 : -45}deg)`) : `translateY(${y}px)`,
                     opacity: open && i === 1 ? 0 : 1,
@@ -173,58 +184,36 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            key="mobile-menu"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.35, ease: [0.65, 0, 0.35, 1], delay: 0.1 } }}
-            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-x-0 bottom-0 top-[92px] z-40 flex flex-col overflow-y-auto bg-paper lg:top-[100px] xl:hidden"
-          >
-            <motion.nav className="wrap flex flex-1 flex-col pt-2" variants={menuList} initial="closed" animate="open" exit="closed">
-              <ul>
-                {[...links, { href: `/${lang}/dyqani`, label: n.shop }].map((l) => (
-                  <motion.li key={l.href + l.label} variants={menuItem} className="border-b border-line">
-                    <Link
-                      href={l.href}
-                      className={`font-display flex py-3.5 text-2xl font-extrabold ${isActive(l.href) ? "text-blue-500" : "text-strong"}`}
-                    >
-                      {l.label}
-                    </Link>
-                    {"children" in l && l.children && (
-                      <ul className="-mt-1 flex gap-5 pb-3.5">
-                        {l.children.map((c) => (
-                          <li key={c.href}>
-                            <Link href={c.href} className="text-sm font-semibold text-ink/70 hover:text-blue-500">
-                              {c.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </motion.li>
-                ))}
-              </ul>
-              <motion.div variants={menuItem} className="mt-auto py-8">
-                {langSwitch}
-              </motion.div>
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[92px] z-40 flex flex-col overflow-y-auto overscroll-contain bg-paper lg:top-[100px] xl:hidden">
+          <nav className="wrap flex flex-1 flex-col pt-2" aria-label={dict.header.menu}>
+            <ul>
+              {links.map((l) => (
+                <li key={l.href} className="border-b border-line">
+                  <Link
+                    href={l.href}
+                    className={`font-display flex py-3.5 text-2xl font-extrabold ${isActive(l.href) ? "text-blue-500" : "text-strong"}`}
+                  >
+                    {l.label}
+                  </Link>
+                  {"children" in l && l.children && (
+                    <ul className="-mt-1 flex flex-wrap gap-x-5 gap-y-2 pb-3.5">
+                      {l.children.map((c) => (
+                        <li key={c.href}>
+                          <Link href={c.href} className="text-sm font-semibold text-ink/70 hover:text-blue-500">
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto py-8">{langSwitch}</div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
-
-const menuList: Variants = {
-  open: { transition: { staggerChildren: 0.05, delayChildren: 0.18 } },
-  closed: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
-};
-
-const menuItem: Variants = {
-  open: { opacity: 1, x: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
-  closed: { opacity: 0, x: -24, transition: { duration: 0.2 } },
-};

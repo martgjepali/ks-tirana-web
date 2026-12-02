@@ -10,7 +10,7 @@ export default async function OwnPassword({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   return (
     <>
-      <PageHeader title="Fjalëkalimi im" subtitle={user.email} back={{ href: "/admin/perdoruesit", label: "Përdoruesit" }} />
+      <PageHeader title="Fjalëkalimi im" subtitle={user.email} back={user.staffRole === "administrator" ? { href: "/admin/perdoruesit", label: "Përdoruesit" } : { href: "/admin", label: "Paneli" }} />
       <Notice ok={sp.ok} error={sp.gabim} />
       <Card className="max-w-lg">
         <form action={changeOwnPassword} className="space-y-4">

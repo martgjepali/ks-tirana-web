@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/lib/admin/session";
+import { requireAdministrator, requireStaff } from "@/lib/admin/session";
 import { recordId } from "@/lib/admin/form";
 import { disciplineOptions } from "@/lib/admin/lookups";
 import { getSection, type Section } from "@/lib/admin/sections";
@@ -33,6 +33,7 @@ export default async function EntryList({ params, searchParams }: { params: Prom
   const [{ section: key }, sp] = await Promise.all([params, searchParams]);
   const section = getSection(key);
   if (!section) notFound();
+  if (section.inbox) await requireAdministrator();
   const base = `/admin/${key}`;
   const args: unknown[] = [];
   const status = one(sp.status) ?? "";

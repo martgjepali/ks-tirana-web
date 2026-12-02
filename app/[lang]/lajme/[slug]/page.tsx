@@ -6,21 +6,18 @@ import { MediaImage } from "@/components/MediaImage";
 import { NewsCard } from "@/components/NewsCard";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
+import { Icon } from "@/components/Icons";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, pageUrl, siteOrigin } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/lajme/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const article = await getArticle(slug, lang);
   if (!article) return {};
-  return {
-    title: `${article.title} · KS Tirana`,
-    description: article.excerpt ?? undefined,
-    openGraph: {
-      type: "article",
-      publishedTime: article.publishedAt,
-      images: article.cover ? [{ url: article.cover.large }] : undefined,
-    },
-  };
+  return pageMetadata(lang, `/lajme/${slug}`, `${article.title} · KS Tirana`,
+    article.excerpt ?? (article.body.replace(/\s+/g, " ").slice(0, 155) || article.title),
+    { image: article.cover?.large, translated: article.translated, publishedTime: article.publishedAt });
 }
 
 export default async function ArticlePage({ params }: PageProps<"/[lang]/lajme/[slug]">) {
@@ -32,10 +29,21 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/lajme/[
   const label = article.discipline ?? n.categories[article.category];
   const more = recent.filter((r) => r.slug !== article.slug).slice(0, 4);
   // Body is plain text from the admin panel: blank lines separate paragraphs.
+  const url = pageUrl(lang, `/lajme/${slug}`);
+  const share = encodeURIComponent(url);
+  const shares = [
+    { label: "Facebook", icon: "facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${share}` },
+    { label: "LinkedIn", icon: "linkedin", href: `https://www.linkedin.com/sharing/share-offsite/?url=${share}` },
+    { label: "WhatsApp", icon: "whatsapp", href: `https://wa.me/?text=${share}` },
+  ] as const;
   const paragraphs = article.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "NewsArticle", mainEntityOfPage: url, headline: article.title,
+        datePublished: article.publishedAt, inLanguage: lang, description: article.excerpt ?? undefined,
+        image: article.cover ? new URL(article.cover.large, siteOrigin).href : undefined,
+        publisher: { "@type": "Organization", name: "KS Tirana", url: siteOrigin } }} />
       <article>
         <header className="bg-paper">
           <div className="wrap wrap-medium pt-8 lg:pt-10">
@@ -68,6 +76,10 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/lajme/[
               </p>
             ))}
           </div>
+          <nav className="mt-7 flex flex-wrap items-center gap-2 border-t border-line pt-4" aria-label={dict.audit.news.share}>
+            <span className="mr-2 text-sm font-bold text-strong">{dict.audit.news.share}</span>
+            {shares.map(({ label, icon, href }) => <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid h-11 w-11 place-items-center border border-line text-blue-600 hover:bg-surface"><Icon name={icon} className="h-5 w-5" /></a>)}
+          </nav>
         </div>
       </article>
 

@@ -1,81 +1,51 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
+import { SOCIAL_LABELS, type SiteSettings, type SocialName } from "@/lib/club";
 import { Icon } from "./Icons";
-import { SOCIAL_LABELS, type SocialName } from "@/lib/club";
-import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 
-/** Slim footer from the client's design: wordmark, main sections, social icons. */
-export function Footer({ lang, dict, socials }: { lang: Locale; dict: Dictionary; socials: Record<SocialName, string> }) {
-  const links = (Object.keys(SOCIAL_LABELS) as SocialName[]).filter((k) => socials[k]);
+export function Footer({ lang, dict, settings }: { lang: Locale; dict: Dictionary; settings: SiteSettings }) {
+  const f = dict.audit.footer;
   const n = dict.nav;
-  const nav = [
-    { href: `/${lang}/sportet`, label: n.sports },
-    { href: `/${lang}/akademia`, label: n.academy },
-    { href: `/${lang}/kalendari`, label: n.calendar },
-    { href: `/${lang}/lajme`, label: n.media },
-    { href: `/${lang}/revista`, label: n.magazine },
-    { href: `/${lang}/klubi`, label: n.club },
-    { href: `/${lang}/partneret`, label: n.partners },
+  const a = dict.audit.nav;
+  const socials = (Object.keys(SOCIAL_LABELS) as SocialName[]).filter((key) => settings.socials[key]);
+  const sections = [
+    { title: f.club, links: [[n.history, "/klubi"], [n.partners, "/partneret"], [a.international, "/nderkombetare"]] },
+    { title: f.sports, links: [[n.sports, "/sportet"], [n.academy, "/akademia"], [n.calendar, "/kalendari"], [f.join, "/akademia/apliko"]] },
+    { title: f.media, links: [[n.media, "/lajme"], [n.magazine, "/revista"], [a.mediaCenter, "/media"]] },
   ];
-  const direct = [
-    { href: `/${lang}/dyqani`, label: n.shop },
-    { href: `/${lang}/kontakt`, label: n.contact },
-  ];
-
   return (
-    <footer>
-      <div className="bg-navy-900 text-white">
-        <div className="wrap flex flex-col items-center gap-6 py-7 lg:flex-row lg:justify-between">
-          <Link href={`/${lang}`} className="flex items-center gap-2.5">
-            <Image src="/images/ks-tirana-crest.png" alt="" width={26} height={32} className="h-8 w-auto" />
-            <span className="font-display text-xl font-black tracking-tight">KS TIRANA</span>
-          </Link>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-medium text-white/80">
-              {nav.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="transition hover:text-white">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="flex items-center gap-2">
-            {links.map((name) => (
-              <a
-                key={name}
-                href={socials[name]}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={SOCIAL_LABELS[name]}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
-              >
-                <Icon name={name} className="h-[18px] w-[18px]" />
-              </a>
-            ))}
-            {links.length === 0 && (
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-white/50">
-                {dict.footer.tagline.join(" • ")}
-              </p>
-            )}
+    <footer className="bg-navy-900 text-white">
+      <div className="wrap py-9 lg:py-12">
+        <Link href={`/${lang}`} className="inline-flex items-center gap-3 font-extrabold">
+          <Image src="/images/ks-tirana-crest.png" alt="" width={32} height={40} className="h-10 w-auto" />
+          <span className="text-xl">KS TIRANA</span>
+        </Link>
+        <p className="mt-3 text-sm font-semibold text-sky-300">NE JEMI TIRONA · EST. 1920</p>
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 border-t border-white/15 pt-7 lg:grid-cols-4">
+          {sections.map(({ title, links }) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="text-sm font-bold">{title}</h2>
+              <ul className="mt-3 space-y-2.5 text-sm text-white/80">
+                {links.map(([label, href]) => <li key={href}><Link href={`/${lang}${href}`} className="hover:text-white hover:underline">{label}</Link></li>)}
+              </ul>
+            </nav>
+          ))}
+          <div>
+            <h2 className="text-sm font-bold">{f.contact}</h2>
+            <p className="mt-3 text-sm text-white/80">{f.location}</p>
+            <a className="mt-2.5 block break-words text-sm text-white/80 hover:underline" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>
+            <Link className="mt-2.5 block text-sm text-white/80 hover:underline" href={`/${lang}/kontakt`}>{n.contact}</Link>
+            {socials.length > 0 && <div className="mt-2 flex flex-wrap">
+              {socials.map((name) => <a key={name} href={settings.socials[name]} target="_blank" rel="noreferrer" aria-label={SOCIAL_LABELS[name]} className="grid h-10 w-10 place-items-center hover:bg-white/10"><Icon name={name} className="h-5 w-5" /></a>)}
+            </div>}
           </div>
         </div>
-        <div className="border-t border-white/10">
-          <div className="wrap flex flex-col items-center justify-between gap-3 py-4 text-xs text-white/50 sm:flex-row">
-            <p>
-              © {new Date().getFullYear()} Klubi Sportiv Tirana. {dict.footer.rights}
-            </p>
-            <ul className="flex gap-6">
-              {direct.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="transition hover:text-white">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+      </div>
+      <div className="border-t border-white/15">
+        <div className="wrap flex flex-wrap justify-between gap-3 py-4 text-xs text-white/75">
+          <p>© {new Date().getFullYear()} Klubi Sportiv Tirana. {dict.footer.rights}</p>
+          <Link href={`/${lang}/privatesia`} className="font-semibold hover:underline">{a.privacy}</Link>
         </div>
       </div>
     </footer>

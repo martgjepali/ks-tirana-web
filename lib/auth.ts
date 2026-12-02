@@ -22,6 +22,11 @@ export const auth = betterAuth({
   database: getPool(),
   baseURL: process.env.BETTER_AUTH_URL ?? origins[0],
   secret: process.env.BETTER_AUTH_SECRET,
+  user: {
+    additionalFields: {
+      staffRole: { type: "string", defaultValue: "administrator", fieldName: "staff_role", input: false },
+    },
+  },
   trustedOrigins: [...new Set(origins)],
   emailAndPassword: {
     enabled: true,

@@ -16,6 +16,7 @@ import { personVisible, photoVisible } from "./visibility";
 export type Role = "athlete" | "head_coach" | "assistant_coach";
 
 export type DisciplineCard = {
+  id: number;
   slug: string;
   name: string;
   peopleCount: number;
@@ -102,7 +103,7 @@ const PORTRAIT_JOIN = `
 export const getDisciplines = cache(async (lang: Locale): Promise<DisciplineCard[]> => {
   await connection();
   const rows = await query<PhotoJoinRow & Record<string, unknown>>(`
-    SELECT d.slug, d.name_sq, d.name_en,
+    SELECT d.id, d.slug, d.name_sq, d.name_en,
       (SELECT count(*) FROM people pe WHERE pe.discipline_id = d.id AND ${personVisible("pe")})::int AS people_count,
       (SELECT count(*) FROM photos ph WHERE ph.discipline_id = d.id AND ${photoVisible("ph")})::int AS photo_count,
       ${PHOTO_AS("p")}
@@ -110,6 +111,7 @@ export const getDisciplines = cache(async (lang: Locale): Promise<DisciplineCard
     WHERE d.is_published
     ORDER BY d.sort_order, d.name_sq`);
   return rows.map((r) => ({
+    id: r.id as number,
     slug: r.slug as string,
     name: pick(r, "name", lang)!,
     peopleCount: r.people_count as number,
@@ -157,11 +159,11 @@ export const getDiscipline = cache(async (slug: string, lang: Locale): Promise<D
     id: d.id as number,
     slug: d.slug as string,
     name: pick(d, "name", lang)!,
-    description: pick(d, "description", lang),
-    ageGroups: pick(d, "age_groups", lang),
-    schedule: pick(d, "schedule", lang),
+    description: (d[`description_${lang}`] as string | null) ?? null,
+    ageGroups: (d[`age_groups_${lang}`] as string | null) ?? null,
+    schedule: (d[`schedule_${lang}`] as string | null) ?? null,
     venue: d.venue as string | null,
-    achievements: pick(d, "achievements", lang),
+    achievements: (d[`achievements_${lang}`] as string | null) ?? null,
     peopleCount: cards.length,
     photoCount: d.photo_count as number,
     cover: photoFromJoin(d, lang),
@@ -188,8 +190,8 @@ export const getPerson = cache(
       disciplineId: r.discipline_id as number,
       birthYear: r.birth_year as number | null,
       nationality: r.nationality as string | null,
-      bio: pick(r, "bio", lang),
-      achievements: pick(r, "achievements", lang),
+      bio: (r[`bio_${lang}`] as string | null) ?? null,
+      achievements: (r[`achievements_${lang}`] as string | null) ?? null,
       discipline: {
         slug: r.d_slug as string,
         name: (lang === "en" ? (r.d_name_en as string | null) : null) ?? (r.d_name_sq as string),

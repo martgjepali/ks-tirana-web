@@ -27,7 +27,7 @@ export async function SponsorBand({
   const logos = (copy: number) =>
     PARTNERS.map((p) => {
       const logo = (
-        <Image unoptimized src={p.logo} alt={copy === 0 ? p.name : ""} width={180} height={72} className="max-h-14 w-auto max-w-[150px] object-contain" />
+        <Image unoptimized={!p.logo.startsWith("/images/")} sizes="144px" src={p.logo} alt={copy === 0 ? p.name : ""} width={144} height={56} className="h-14 w-36 object-contain" />
       );
       return (
         <li key={`${copy}-${p.id}`} className="flex h-[4.75rem] w-48 shrink-0 items-center justify-center bg-white px-5" aria-hidden={copy > 0}>
@@ -45,11 +45,11 @@ export async function SponsorBand({
   return (
     <section className="bg-[#eef3fa] [:root[data-theme=dark]_&]:bg-surface">
       <div className="wrap py-4">
-        <div className="grid grid-cols-1 items-center gap-5 border-l-4 border-blue-500 bg-[#eef3fa] py-3 pl-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8 [:root[data-theme=dark]_&]:bg-surface">
+        <div className="grid grid-cols-1 items-center gap-5 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
           {main ? (
           <div className="flex items-center gap-5">
-            <div className="flex h-24 w-[11.5rem] shrink-0 items-center justify-center bg-white px-4">
-              <Image unoptimized src={main.logo} alt={main.name} width={200} height={112} className="h-auto max-h-20 w-full object-contain" />
+            <div className="flex h-20 w-28 shrink-0 items-center justify-center bg-white px-2 sm:h-24 sm:w-40 sm:px-4">
+              <Image unoptimized={!main.logo.startsWith("/images/")} sizes="(min-width: 640px) 128px, 96px" src={main.logo} alt={main.name} width={200} height={112} className="h-auto max-h-20 w-full object-contain" />
             </div>
             <div>
               {eyebrow && <p className="text-xs font-bold uppercase tracking-wide text-blue-500">{eyebrow}</p>}

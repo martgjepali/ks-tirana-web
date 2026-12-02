@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { sportIcon } from "@/lib/sport-icons";
 import { ViewTransition } from "react";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -18,11 +19,8 @@ export async function generateMetadata({
   if (!hasLocale(lang)) return {};
   const person = await getPerson(discipline, slug, lang);
   if (!person) return {};
-  return {
-    title: `${person.fullName} · ${person.discipline.name} · KS Tirana`,
-    description: person.bio?.slice(0, 160) ?? undefined,
-    openGraph: person.portrait ? { images: [{ url: person.portrait.large }] } : undefined,
-  };
+  return pageMetadata(lang, `/sportet/${discipline}/${slug}`, `${person.fullName} · ${person.discipline.name} · KS Tirana`,
+    person.bio?.slice(0, 160) ?? `${person.fullName} · ${person.discipline.name} · KS Tirana`, { image: person.portrait?.large });
 }
 
 /** "PROFILI I SPORTISTIT" — client proposal, slide 06/08. */
@@ -33,7 +31,7 @@ export default async function PersonPage({ params }: PageProps<"/[lang]/sportet/
   if (!person) notFound();
   const t = dict.sports;
   const p = dict.profile;
-  const photos = await getPhotos({ personId: person.id }, lang, 60);
+  const photos = await getPhotos({ personId: person.id }, lang, 10);
   const isCoach = person.role !== "athlete";
   const cardLabels = { headCoach: t.headCoach, assistantCoach: t.assistantCoach, athlete: t.athlete, captain: t.captain };
   // Achievements are free text; one per line, as in the mockup's trophy list.

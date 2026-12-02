@@ -15,6 +15,12 @@ export const requireStaff = cache(async () => {
   return session.user;
 });
 
+export async function requireAdministrator() {
+  const user = await requireStaff();
+  if (user.staffRole !== "administrator") redirect("/admin");
+  return user;
+}
+
 /** Same check without redirecting (login page). */
 export const currentStaff = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });

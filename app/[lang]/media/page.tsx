@@ -27,7 +27,7 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
   return (
     <>
       <section className="bg-navy-900 text-white"><div className="wrap py-12 lg:py-16">
-        <h1 className="display text-5xl sm:text-6xl">{t.title}</h1>
+        <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl">{t.title}</h1>
         <p className="mt-4 max-w-xl text-white/90">{t.description}</p>
       </div></section>
       <div className="wrap space-y-10 py-8 lg:py-12">

@@ -17,10 +17,11 @@ async function signOut() {
 /** Staff-only area: everything below requires a signed-in account. */
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const [counts] = await query<{ applications: number; messages: number }>(
+  const isAdministrator = user.staffRole === "administrator";
+  const [counts] = isAdministrator ? await query<{ applications: number; messages: number }>(
     `SELECT (SELECT count(*) FROM academy_applications WHERE status = 'new')::int AS applications,
             (SELECT count(*) FROM contact_messages WHERE status = 'new')::int AS messages`,
-  );
+  ) : [{ applications: 0, messages: 0 }];
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -38,7 +39,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span className="sr-only lg:not-sr-only">Shiko faqen</span>
           </Link>
         </div>
-        <AdminNav badges={{ "/admin/aplikimet": counts.applications, "/admin/mesazhet": counts.messages }} staff={{ name: user.name, email: user.email }} signOut={signOut} />
+        <AdminNav isAdministrator={isAdministrator} badges={{ "/admin/aplikimet": counts.applications, "/admin/mesazhet": counts.messages }} staff={{ name: user.name, email: user.email }} signOut={signOut} />
       </aside>
       <main className="admin-main min-w-0 pt-5 lg:px-8 lg:py-8">{children}</main>
     </div>

@@ -6,12 +6,13 @@ import { Icon } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { CLUB_NAME, SOCIAL_LABELS, type SocialName } from "@/lib/club";
 import { getSiteSettings } from "@/lib/data/club";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/kontakt">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: `${dict.nav.contact} · KS Tirana`, description: dict.contact.subtitle };
+  return pageMetadata(lang, "/kontakt", `${dict.nav.contact} · KS Tirana`, dict.contact.subtitle);
 }
 
 /** "KONTAKT" — client's final design, page 31. */
@@ -23,11 +24,15 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const c = dict.contact;
   const CLUB_INFO = { name: CLUB_NAME, ...settings.contact };
   const socials = (Object.keys(SOCIAL_LABELS) as SocialName[]).filter((k) => settings.socials[k]);
-  // Links from the Shop, Media and Partner pages pre-fill the subject (?subjekti=shop&produkti=...).
   const subjects = c.subjects as Record<string, string>;
-  const topic = typeof sp.subjekti === "string" ? subjects[sp.subjekti] : undefined;
-  const product = typeof sp.produkti === "string" ? sp.produkti.slice(0, 120) : undefined;
-  const defaultSubject = topic ? (product ? `${topic}: ${product}` : topic) : undefined;
+  const defaultSubject = typeof sp.subjekti === "string" && Object.hasOwn(subjects, sp.subjekti) ? subjects[sp.subjekti] : undefined;
+  const t = dict.audit.contact;
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${CLUB_INFO.venue}, ${CLUB_INFO.address}`)}`;
+  const contacts = [
+    { email: CLUB_INFO.academyEmail, label: t.academy },
+    { email: CLUB_INFO.pressEmail, label: t.press },
+    { email: CLUB_INFO.partnershipEmail, label: t.partnerships },
+  ].filter(({ email }) => email);
 
   return (
     <>
@@ -52,6 +57,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
               <p className="mt-3 text-sm font-bold text-blue-500">{c.labels.address}</p>
               <p className="text-lg font-bold text-strong">{CLUB_INFO.venue}</p>
               <p className="text-ink/65">{CLUB_INFO.address}</p>
+              <a href={map} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-blue-600 underline"><Icon name="pin" className="h-4 w-4" />{t.map}</a>
               <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <p className="text-sm font-bold text-blue-500">{c.labels.phone}</p>
@@ -68,7 +74,10 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
               </div>
             </div>
 
-            <div className="bg-navy-900 p-7 text-white">
+            {contacts.length > 0 && <dl className="space-y-3 border border-line p-5">
+              {contacts.map(({ email, label }) => <div key={label}><dt className="text-sm font-bold text-strong">{label}</dt><dd><a className="break-words text-blue-600 underline" href={`mailto:${email}`}>{email}</a></dd></div>)}
+            </dl>}
+            {socials.length > 0 && <div className="bg-navy-900 p-7 text-white">
               <h2 className="text-3xl font-extrabold">{c.labels.follow}</h2>
               <ul className="mt-5 grid grid-cols-4 gap-3">
                 {socials.map((name) => (
@@ -82,7 +91,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
           </div>
         </div>
       </section>

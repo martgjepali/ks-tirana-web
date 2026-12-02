@@ -2,26 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../../dictionaries";
-import { getDiscipline, getGalleryGroups, getPhotos } from "@/lib/data/sports";
+import { getDiscipline, getPhotos } from "@/lib/data/sports";
 import { groupOf, isTeamSport } from "@/lib/sport-groups";
-import type { PhotoRef } from "@/lib/data/photos";
 import { MediaImage } from "@/components/MediaImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { roleLabel } from "@/components/PersonCard";
 import { Reveal } from "@/components/motion/Reveal";
 
-const PAGE = 24;
+import { pageMetadata } from "@/lib/seo";
+
+const GALLERY_LIMIT = 10;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/sportet/[discipline]">): Promise<Metadata> {
   const { lang, discipline: slug } = await params;
   if (!hasLocale(lang)) return {};
   const discipline = await getDiscipline(slug, lang);
   if (!discipline) return {};
-  return {
-    title: `${discipline.name} · KS Tirana`,
-    description: discipline.description?.slice(0, 160) ?? undefined,
-    openGraph: discipline.cover ? { images: [{ url: discipline.cover.large }] } : undefined,
-  };
+  const description = discipline.description?.slice(0, 160) ?? (await getDictionary(lang)).team.subtitle;
+  return pageMetadata(lang, `/sportet/${slug}`, `${discipline.name} · KS Tirana`, description, { image: discipline.cover?.large });
 }
 
 /**
@@ -42,7 +40,6 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
     { label: detail.ageGroups, value: discipline.ageGroups },
     { label: detail.schedule, value: discipline.schedule },
     { label: detail.venue, value: discipline.venue },
-    { label: detail.history, value: discipline.achievements },
   ].filter(({ value }) => value);
   const base = `/${lang}/sportet/${discipline.slug}`;
   const cardLabels = {
@@ -52,19 +49,15 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
     captain: dict.sports.captain,
   };
 
-  const requested = Number(sp.foto);
-  const shown = Math.min(discipline.photoCount, Number.isInteger(requested) && requested > PAGE ? Math.min(requested, 1000) : PAGE);
-  const [groups, photos] = await Promise.all([
-    getGalleryGroups(discipline.id, lang),
-    galleryTab ? getPhotos({ disciplineId: discipline.id }, lang, shown) : Promise.resolve([] as PhotoRef[]),
-  ]);
+  const photos = await getPhotos({ disciplineId: discipline.id }, lang, GALLERY_LIMIT);
   const team = isTeamSport(discipline.slug);
   const asCards = !team && discipline.athletes.length <= 5;
-  const tiles: { title: string; photos: PhotoRef[] }[] = [
-    { title: t.galleryCats[0], photos: groups.team },
-    { title: t.galleryCats[1], photos: groups.portraits },
-    { title: t.galleryCats[2], photos: groups.action },
-  ];
+  const gallery = (
+    <section id="galeria" className="wrap scroll-mt-28 py-8">
+      <h2 className="mb-4 text-3xl font-extrabold text-strong">{t.gallery}</h2>
+      {photos.length ? <PhotoGallery photos={photos} labels={dict.sports.lightbox} /> : <p className="text-ink/75">{detail.emptyGallery}</p>}
+    </section>
+  );
 
   return (
     <>
@@ -78,16 +71,12 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
               </Link>{" "}
               / {groupOf(discipline.slug).name[lang]}
             </p>
-            <h1 className="display mt-5 text-5xl normal-case lg:text-[4.25rem]">{discipline.name}</h1>
+            <h1 className="display mt-5 text-4xl normal-case [overflow-wrap:anywhere] sm:text-5xl lg:text-[4.25rem]">{discipline.name}</h1>
             <p className="mt-5 text-lg text-white/90">{t.subtitle}</p>
           </Reveal>
-          <div className="px-4 pb-4 lg:py-3 lg:pl-0 lg:pr-[max(1rem,calc((100vw-1360px)/2+1rem))]">
-            {discipline.cover ? (
-              <MediaImage photo={discipline.cover} alt="" sizes="(min-width: 1024px) 45vw, 100vw" priority className="aspect-[16/8] h-full" position="center 30%" />
-            ) : (
-              <div className="flex aspect-[16/8] h-full items-center justify-center bg-navy-700 text-2xl font-bold">{t.teamPhoto}</div>
-            )}
-          </div>
+          {discipline.cover && <div className="px-4 pb-4 lg:py-3 lg:pl-0 lg:pr-[max(1rem,calc((100vw-1360px)/2+1rem))]">
+            <MediaImage photo={discipline.cover} alt="" sizes="(min-width: 1024px) 45vw, 100vw" priority className="aspect-[16/8] h-full" position="center 30%" />
+          </div>}
         </div>
       </section>
 
@@ -107,34 +96,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
         </div>
       </nav>
 
-      {galleryTab ? (
-        <section className="bg-paper py-10 lg:py-12">
-          <div className="wrap">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="text-3xl font-extrabold text-strong">{t.gallery}</h2>
-              {discipline.photoCount > 0 && (
-                <p className="text-sm text-ink/55">
-                  {dict.sports.detail.showing.replace("{shown}", String(photos.length)).replace("{total}", String(discipline.photoCount))}
-                </p>
-              )}
-            </div>
-            <div className="mt-6">
-              {photos.length > 0 ? (
-                <PhotoGallery photos={photos} labels={dict.sports.lightbox} />
-              ) : (
-                <p className="bg-[#eef3fa] px-6 py-14 text-center text-ink/60">{t.photoSpace}</p>
-              )}
-            </div>
-            {shown < discipline.photoCount && (
-              <div className="mt-8 flex justify-center">
-                <Link href={`${base}?tab=galeria&foto=${shown + PAGE}`} scroll={false} className="btn btn-ghost">
-                  {dict.sports.detail.showMore}
-                </Link>
-              </div>
-            )}
-          </div>
-        </section>
-      ) : (
+      {galleryTab ? gallery : (
         <>
           {(discipline.description || facts.length > 0) && (
             <section className="bg-paper pt-8 lg:pt-10">
@@ -188,11 +150,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
                         <Link href={`${base}/${a.slug}`} className="group block h-full bg-[#eef3fa] p-3 transition hover:bg-blue-500 hover:text-white [:root[data-theme=dark]_&]:bg-surface">
                           {a.portrait ? (
                             <MediaImage photo={a.portrait} alt="" sizes="(min-width: 1024px) 14vw, 45vw" className="aspect-[4/3]" position="center 20%" />
-                          ) : (
-                            <div className="flex aspect-[4/3] items-center bg-[#dde7f7] px-3 text-sm text-ink/60 group-hover:bg-white/20 group-hover:text-white [:root[data-theme=dark]_&]:bg-surface-2">
-                              {t.profilePhoto}
-                            </div>
-                          )}
+                          ) : null}
                           <p className="mt-3 font-bold text-strong group-hover:text-white">{a.fullName}</p>
                           <p className="mt-1 text-xs font-semibold text-blue-500 group-hover:text-white">{t.viewProfile} ↗</p>
                         </Link>
@@ -217,40 +175,13 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
             </div>
           </section>
 
-          {/* Gallery groups */}
-          <section className="bg-paper pb-12 pt-6 lg:pb-14">
-            <div className="wrap">
-              <h2 className="text-3xl font-extrabold text-strong">{t.gallery}</h2>
-              <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
-                {tiles.map((tile) => (
-                  <li key={tile.title}>
-                    <Link href={`${base}?tab=galeria`} className="group block">
-                      {tile.photos.length > 0 ? (
-                        <div className="grid h-36 grid-cols-3 gap-1 overflow-hidden">
-                          {[0, 1, 2].map((i) => {
-                            const photo = tile.photos[i] ?? tile.photos[0];
-                            return (
-                              <MediaImage
-                                key={i}
-                                photo={photo}
-                                alt=""
-                                sizes="(min-width: 768px) 11vw, 33vw"
-                                className="h-full [&_img]:duration-500 group-hover:[&_img]:scale-105"
-                                position="center 30%"
-                              />
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="flex h-36 items-start bg-[#eef3fa] p-6 text-ink/60 [:root[data-theme=dark]_&]:bg-surface">{t.photoSpace}</div>
-                      )}
-                      <p className="bg-navy-900 px-6 py-3 text-lg font-bold text-white transition-colors group-hover:bg-blue-500">{tile.title}</p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {discipline.achievements && (
+            <section className="wrap pb-4 pt-6">
+              <h2 className="text-2xl font-extrabold text-strong">{detail.history}</h2>
+              <p className="mt-3 max-w-3xl whitespace-pre-line text-ink/75">{discipline.achievements}</p>
+            </section>
+          )}
+          {gallery}
         </>
       )}
     </>

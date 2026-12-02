@@ -44,6 +44,7 @@ export default async function Magazine({ params, searchParams }: PageProps<"/[la
               <div className="mt-4 flex flex-wrap gap-3">
                 {issue.pages.length > 0 && <FlipBook pages={pages} labels={{ read: t.read, close: m.close, prev: m.prev, next: m.next, page: m.page }}
                   trigger={<button className="btn btn-primary" type="button"><Icon name="book" className="h-5 w-5" />{t.read}</button>} />}
+                {issue.pages.length === 0 && issue.pdfUrl && <a href={issue.pdfUrl} className="btn btn-primary" target="_blank" rel="noreferrer"><Icon name="book" className="h-5 w-5" />{t.read}</a>}
                 {issue.pdfUrl && <a href={issue.pdfUrl} className="btn btn-ghost-light" download target="_blank" rel="noreferrer"><Icon name="download" className="h-5 w-5" />{t.download}</a>}
               </div>
             </>

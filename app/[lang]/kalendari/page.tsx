@@ -76,7 +76,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
       {structured.length > 0 && <JsonLd data={structured} />}
       <section className="grid bg-navy-900 text-white lg:grid-cols-2">
         <div className="flex flex-col justify-center px-6 py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
-          <h1 className="display text-5xl sm:text-6xl">{c.hero.title[0]}</h1>
+          <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl">{c.hero.title[0]}</h1>
           <p className="mt-4 max-w-lg text-white/90">{c.hero.subtitle}</p>
         </div>
         {hero && <MediaImage photo={hero} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="min-h-48 lg:min-h-72" position="center 30%" />}

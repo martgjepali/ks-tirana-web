@@ -77,13 +77,16 @@ function Account({ staff, signOut, onNavigate }: { staff: Staff; signOut: SignOu
   );
 }
 
-export function AdminNav({ badges, staff, signOut }: { badges: Record<string, number>; staff: Staff; signOut: SignOut }) {
+export function AdminNav({ badges, staff, signOut, isAdministrator }: { badges: Record<string, number>; staff: Staff; signOut: SignOut; isAdministrator: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const menuId = useId();
   const active = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-  const moreActive = !TABS.some(({ href }) => active(href));
+  const allowed = (href: string) => isAdministrator || !["/admin/aplikimet", "/admin/mesazhet", "/admin/perdoruesit"].includes(href);
+  const groups = GROUPS.map((group) => ({ ...group, items: group.items.filter(({ href }) => allowed(href)) })).filter(({ items }) => items.length > 0);
+  const tabs = TABS.filter(({ href }) => allowed(href));
+  const moreActive = !tabs.some(({ href }) => active(href));
   const closeMenu = () => dialog.current?.close();
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export function AdminNav({ badges, staff, signOut }: { badges: Record<string, nu
   return (
     <>
       <nav aria-label="Seksionet e panelit" className="hidden pb-4 lg:block">
-        {GROUPS.map((g) => (
+        {groups.map((g) => (
           <div key={g.title || "main"} className="mt-2">
             {g.title && <p className="px-5 pb-1 pt-3 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white/45">{g.title}</p>}
             <ul>
@@ -122,8 +125,8 @@ export function AdminNav({ badges, staff, signOut }: { badges: Record<string, nu
         ))}
       </nav>
       <div className="hidden px-5 lg:block"><Account staff={staff} signOut={signOut} /></div>
-      <nav aria-label="Navigimi i panelit" className="admin-tabs fixed inset-x-0 bottom-0 grid grid-cols-5 border-t border-line bg-white text-ink lg:hidden">
-        {TABS.map(({ href, label, icon }) => (
+      <nav aria-label="Navigimi i panelit" className={`admin-tabs fixed inset-x-0 bottom-0 grid border-t border-line bg-white text-ink lg:hidden ${isAdministrator ? "grid-cols-5" : "grid-cols-4"}`}>
+        {tabs.map(({ href, label, icon }) => (
           <Link
             key={href}
             href={href}
@@ -170,7 +173,7 @@ export function AdminNav({ badges, staff, signOut }: { badges: Record<string, nu
           </button>
         </div>
         <nav aria-label="Të gjitha seksionet" className="my-2 space-y-3">
-          {GROUPS.filter((group) => group.title).map(({ title, items }) => (
+          {groups.filter((group) => group.title).map(({ title, items }) => (
             <div key={title}>
               <h3 className="mb-1 text-xs font-bold text-ink/70">{title}</h3>
               <ul className={`grid grid-cols-2 gap-1 ${items.length > 3 ? "min-[360px]:grid-cols-3" : ""}`}>

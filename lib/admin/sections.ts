@@ -172,6 +172,7 @@ const sections: Record<string, Section> = {
       { key: "name", label: "Emri", required: true }, { key: "website", label: "Faqja e internetit", kind: "url" },
       { key: "logo_url", label: "Logoja", kind: "image", required: true },
       { key: "is_main_supporter", label: "Mbështetësi kryesor", kind: "check", hint: "Faqja shfaq një mbështetës kryesor. Nëse ka disa, përdoret i pari sipas rendit." },
+      { key: "is_international", label: "Pjesë e rrjetit ndërkombëtar", kind: "check" },
       order, published(true),
     ],
     columns: [{ key: "name", label: "Partneri" }, { key: "sort_order", label: "Rendi" }, publication],

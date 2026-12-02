@@ -44,7 +44,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
         <div className="wrap relative pb-10 pt-14 lg:pt-16">
           <Reveal className="max-w-2xl">
             <p className="eyebrow text-white/85">{h.hero.eyebrow}</p>
-            <h1 className="display mt-4 text-6xl lg:text-[6rem]">
+            <h1 className="display mt-4 text-4xl [overflow-wrap:anywhere] sm:text-6xl lg:text-[6rem]">
               <span className="block">{h.hero.title[0]}</span>
               <span className="block text-blue-400">{h.hero.title[1]}</span>
             </h1>
@@ -90,7 +90,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
             </blockquote>
             <span className="rule mt-5 w-14" />
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal>
             <p className="leading-relaxed text-ink/80">{h.quote.body}</p>
           </Reveal>
         </div>

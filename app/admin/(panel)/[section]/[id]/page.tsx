@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/lib/admin/session";
+import { requireAdministrator, requireStaff } from "@/lib/admin/session";
 import { recordId } from "@/lib/admin/form";
 import { disciplineOptions, photoThumb } from "@/lib/admin/lookups";
 import { detailSql, getSection, type FieldSpec, type Options } from "@/lib/admin/sections";
@@ -61,6 +61,7 @@ export default async function EntryPage({ params, searchParams }: { params: Prom
   const section = getSection(key);
   const id = recordId(routeId);
   if (!section || (!id && (routeId !== "i-ri" || section.inbox))) notFound();
+  if (section.inbox) await requireAdministrator();
   const [rows, disciplines, coaches] = await Promise.all([
     id ? query<Row>(detailSql(section), [id]) : null,
     section.fields.some((field) => field.options === "disciplines") ? disciplineOptions() : [],

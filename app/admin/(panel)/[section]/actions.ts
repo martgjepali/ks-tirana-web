@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireStaff } from "@/lib/admin/session";
+import { requireAdministrator, requireStaff } from "@/lib/admin/session";
 import { AdminError, bool, int, isPhotoId, localDateTime, opt, recordId, required, run, slugify, str, webUrl } from "@/lib/admin/form";
 import { getSection, type FieldSpec } from "@/lib/admin/sections";
 import { asFile, removeUpload, saveImage, savePhoto, withUploads } from "@/lib/admin/uploads";
@@ -41,6 +41,7 @@ function fieldValue(form: FormData, field: FieldSpec, options: { value: string |
 export async function saveEntry(sectionKey: string, routeId: string, form: FormData) {
   const user = await requireStaff();
   const { section, id } = identify(sectionKey, routeId);
+  if (section.inbox) await requireAdministrator();
   const base = `/admin/${sectionKey}`;
   await run(`${base}/${routeId}`, async () => {
     const replaced: string[] = [];
@@ -150,6 +151,7 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
 export async function deleteEntry(sectionKey: string, routeId: string) {
   await requireStaff();
   const { section, id } = identify(sectionKey, routeId);
+  if (section.inbox) await requireAdministrator();
   if (!id) throw new AdminError("Ky element nuk ekziston.");
   const base = `/admin/${sectionKey}`;
   await run(`${base}/${routeId}`, async () => {

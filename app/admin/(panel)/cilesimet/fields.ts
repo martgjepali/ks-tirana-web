@@ -1,10 +1,19 @@
 import type { SiteSettings } from "@/lib/club";
 
-export const CONTACT_FIELDS: { key: keyof SiteSettings["contact"]; label: string; type?: "tel" | "email" }[] = [
+export const CONTACT_FIELDS: { key: keyof SiteSettings["contact"]; label: string; type?: "tel" | "email"; optional?: boolean }[] = [
   { key: "venue", label: "Emri i ambientit" },
   { key: "address", label: "Adresa" },
   { key: "phone", label: "Telefoni", type: "tel" },
   { key: "email", label: "Email", type: "email" },
+  { key: "academyEmail", label: "Email i Akademisë", type: "email", optional: true },
+  { key: "pressEmail", label: "Email për median", type: "email", optional: true },
+  { key: "partnershipEmail", label: "Email për partneritetet", type: "email", optional: true },
+];
+
+export const MEDIA_FIELDS: { key: keyof SiteSettings["media"]; label: string }[] = [
+  { key: "logosUrl", label: "Lidhja e logove zyrtare" },
+  { key: "guidelinesUrl", label: "Lidhja e udhëzuesit të identitetit" },
+  { key: "archiveUrl", label: "Lidhja e arkivit zyrtar të fotografive" },
 ];
 
 export const ASSET_FIELDS = [

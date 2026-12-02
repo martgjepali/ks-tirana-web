@@ -101,7 +101,7 @@ export const getLatestPhotos = cache(async (lang: Locale, limit: number): Promis
 
 export type NewsCategory = "lajm" | "akademia" | "intervista" | "klubi" | "komuniteti" | "nderkombetare";
 /** Filters on the Media page: Të gjitha / Sportet / Akademia / Intervista. */
-export type NewsFilter = "sports" | "academy" | "interviews";
+export type NewsFilter = "sports" | "academy" | "interviews" | "press";
 
 export type NewsItem = {
   slug: string;
@@ -144,6 +144,7 @@ const NEWS_FILTERS: Record<NewsFilter, string> = {
   sports: "(n.discipline_id IS NOT NULL OR n.category = 'lajm')",
   academy: "n.category = 'akademia'",
   interviews: "n.category = 'intervista'",
+  press: "n.category = 'klubi'",
 };
 
 export const getNews = cache(
@@ -339,7 +340,7 @@ export const getPrograms = cache(async (lang: Locale): Promise<Program[]> => {
   return rows.map((r) => ({
     slug: r.slug as string,
     name: pick(r, "name", lang)!,
-    description: pick(r, "description", lang),
+    description: (r[`description_${lang}`] as string | null) ?? null,
     discipline: { slug: r.d_slug as string, name: pick(r, "d_name", lang)! },
     ageMin: r.age_min as number | null,
     ageMax: r.age_max as number | null,

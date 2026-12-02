@@ -6,10 +6,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { getDictionary, hasLocale, locales } from "./dictionaries";
 import { ViewTransition } from "react";
-import { SPLASH_SCRIPT, THEME_SCRIPT } from "@/lib/theme";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { InlineScript } from "@/components/InlineScript";
-import { Splash } from "@/components/Splash";
-import { MotionProvider } from "@/components/motion/MotionProvider";
 import { getSiteSettings } from "@/lib/data/club";
 import { siteIndexable, siteOrigin } from "@/lib/seo";
 
@@ -17,12 +15,13 @@ import { siteIndexable, siteOrigin } from "@/lib/seo";
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin", "latin-ext"],
+  preload: false,
   weight: ["600"],
 });
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
 });
 
 export function generateStaticParams() {
@@ -62,23 +61,20 @@ export default async function RootLayout({
       data-theme="light"
       // Lets Next.js turn off smooth scrolling while it restores scroll on navigation.
       data-scroll-behavior="smooth"
-      // The inline script below sets data-theme / data-splash before React hydrates.
+      // The inline script below sets data-theme before React hydrates.
       suppressHydrationWarning
       className={`${caveat.variable} ${inter.variable} antialiased`}
     >
       <head>
-        <InlineScript html={`${THEME_SCRIPT};${SPLASH_SCRIPT}`} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink">
-        <Splash />
-        <MotionProvider>
-          <Header lang={lang} dict={dict} />
-          {/* Route changes fade the page content; the header is anchored (see globals.css). */}
-          <ViewTransition update="page" enter="page" exit="page" default="none">
-            <main className="flex-1">{children}</main>
-          </ViewTransition>
-          <Footer lang={lang} dict={dict} settings={settings} />
-        </MotionProvider>
+        <Header lang={lang} dict={{ header: dict.header, nav: dict.nav, audit: { nav: dict.audit.nav } }} />
+        {/* Route changes fade the page content; the header is anchored (see globals.css). */}
+        <ViewTransition update="page" enter="page" exit="page" default="none">
+          <main className="flex-1">{children}</main>
+        </ViewTransition>
+        <Footer lang={lang} dict={dict} settings={settings} />
       </body>
     </html>
   );

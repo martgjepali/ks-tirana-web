@@ -24,5 +24,7 @@ export const photoVisible = (a: string) =>
   isPreview()
     ? `${a}.is_published`
     : `${a}.is_published AND NOT EXISTS (
+        SELECT 1 FROM disciplines vd WHERE vd.id = ${a}.discipline_id AND NOT vd.is_published
+      ) AND NOT EXISTS (
         SELECT 1 FROM photo_people vpp JOIN people vp ON vp.id = vpp.person_id
         WHERE vpp.photo_id = ${a}.id AND NOT vp.is_published)`;

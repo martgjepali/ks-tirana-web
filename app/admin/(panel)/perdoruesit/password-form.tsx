@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, Grid, Input, Notice, Check } from "@/components/admin/ui";
+import { Field, Grid, Input, Notice, Check, Select } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/client";
 import type { PasswordResult } from "./actions";
 
@@ -21,6 +21,9 @@ export function PasswordForm({ action, reset }: { action: (state: PasswordResult
         <Grid>
           <Field label="Emri"><Input name="name" autoComplete="off" required maxLength={120} /></Field>
           <Field label="Email"><Input name="email" type="email" autoComplete="off" required maxLength={254} /></Field>
+          <Field label="Roli" hint="Vetëm administratorët shohin kërkesat dhe menaxhojnë llogaritë.">
+            <Select name="staff_role" defaultValue="editor" options={[{ value: "editor", label: "Redaktor" }, { value: "administrator", label: "Administrator" }]} />
+          </Field>
         </Grid>
       )}
       <SubmitButton>{reset ? "Rivendos fjalëkalimin" : "Krijo përdoruesin"}</SubmitButton>

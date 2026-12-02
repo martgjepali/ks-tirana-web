@@ -9,38 +9,49 @@ import { NewsCard } from "@/components/NewsCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SponsorBand } from "@/components/SponsorBand";
 import { Jersey } from "@/components/Jersey";
-import { CLUB, getHeroPhoto, getNews, getNextAndLast } from "@/lib/data/site";
+import { CLUB, getHeroPhoto, getNews, getNextAndLast, getShowcasePhotos } from "@/lib/data/site";
+import { getMagazineIssues } from "@/lib/data/club";
+import { HeroGallery } from "@/components/HeroGallery";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, pageUrl, siteOrigin } from "@/lib/seo";
 import { SPORT_GROUPS } from "@/lib/sport-groups";
 
-/*
- * Home page from the client's final design (page 01): navy hero with the crest,
- * the sponsor band (main supporter + sliding logos), latest news with the next
- * match, and the sports tiles; then the academy, shop and history blocks.
- */
+export async function generateMetadata({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const { meta } = await getDictionary(lang);
+  return pageMetadata(lang, "", meta.title, meta.description);
+}
+
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, news, { next, last }, heroPhoto, academyPhoto, historyPhoto] = await Promise.all([
+  const [dict, news, { next, last }, heroSets, academyPhoto, historyPhoto, [issue]] = await Promise.all([
     getDictionary(lang),
     getNews(lang, 6),
     getNextAndLast(lang),
-    getHeroPhoto(lang, "volejboll-femra", 0),
+    Promise.all(["volejboll-femra", "basketboll-meshkuj", "atletike"].map((discipline) =>
+      getShowcasePhotos(lang, { discipline, orientation: "landscape", limit: 1 }))),
     getHeroPhoto(lang, "basketboll-meshkuj", 1),
     getHeroPhoto(lang, "volejboll-meshkuj", 2),
+    getMagazineIssues(lang),
   ]);
   const h = dict.home;
+  const t = dict.audit;
+  const heroPhotos = heroSets.flat();
   const label = (item: (typeof news)[number]) => item.discipline ?? dict.news.categories[item.category];
 
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "SportsOrganization", name: "Klubi Sportiv Tirana", alternateName: "KS Tirana", url: pageUrl(lang), logo: new URL("/images/ks-tirana-crest.png", siteOrigin).href }} />
       {/* HERO */}
-      <section className="grid grid-cols-1 bg-navy-900 text-white lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="px-6 relative flex items-center gap-8 py-12 lg:mr-0 lg:max-w-none lg:py-14 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
+      <section className={`grid grid-cols-1 bg-navy-900 text-white ${heroPhotos.length ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : ""}`}>
+        <div className="px-6 relative flex items-center gap-8 py-9 lg:mr-0 lg:max-w-none lg:py-14 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
           <Reveal className="min-w-0 flex-1">
-            <p className="text-sm font-bold uppercase tracking-wide text-sky-300">{h.hero.eyebrow}</p>
-            <h1 className="display mt-2 text-5xl sm:text-6xl lg:text-[4.25rem]">{h.hero.title[0]}</h1>
+            <h1 className="display text-4xl sm:text-6xl lg:text-[4.25rem]">{h.hero.title[0]}</h1>
             <p className="mt-3 text-xl font-bold lg:text-2xl">{h.hero.subtitle}</p>
-            <p className="mt-8 max-w-lg text-base text-white/90 lg:text-lg">{h.hero.body}</p>
+            <p className="mt-6 max-w-lg font-bold text-sky-300">{t.home.slogan}</p>
+            <p className="mt-2 max-w-lg text-base text-white/90 lg:text-lg">{t.home.multisport}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href={`/${lang}/sportet`} className="btn btn-primary min-w-48 !justify-start !text-base !normal-case !tracking-normal">
                 {h.hero.cta}
@@ -59,9 +70,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             className="hidden h-auto w-36 shrink-0 drop-shadow-[0_16px_32px_rgba(0,0,0,0.45)] md:block lg:w-44 xl:w-48"
           />
         </div>
-        {heroPhoto && (
-          <MediaImage photo={heroPhoto} alt="" sizes="(min-width: 1024px) 38vw, 100vw" priority className="min-h-[260px] lg:min-h-[400px]" position="center 30%" />
-        )}
+        <HeroGallery photos={heroPhotos} labels={{ name: t.home.photos, previous: t.home.photoPrevious, next: t.home.photoNext }} />
       </section>
 
       {/* SPONSORS */}
@@ -95,13 +104,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
           <div className="lg:pl-8">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="section-label">{h.next.title}</h2>
+              <h2 className="section-label">{next?.eventName ? dict.calendar.upcoming : h.next.title}</h2>
               <Link href={`/${lang}/kalendari`} className="link-arrow">
                 {h.next.calendar}
                 <Icon name="arrowRight" className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <Reveal delay={0.1} className="mt-5">
+            <Reveal className="mt-5">
               <div className="rounded-md bg-navy-900 p-5 text-white">
                 {next ? (
                   <>
@@ -114,6 +123,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                         {next.weekday}, {next.day} • {next.time}
                       </time>
                     </div>
+                    {next.eventName ? <p className="mt-4 text-lg font-extrabold">{next.eventName}</p> : (
                     <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                       {[next.home, next.away].map((team, i) => (
                         <div key={i} className={`flex items-center gap-3 ${i === 0 ? "justify-end text-right" : "order-3"}`}>
@@ -124,6 +134,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                       ))}
                       <span className="order-2 text-lg font-bold text-white/50">{h.next.vs}</span>
                     </div>
+                    )}
                     {next.venue && (
                       <p className="mt-5 flex items-center justify-center gap-2 text-[0.6875rem] font-bold uppercase tracking-wider text-white/85">
                         <Icon name="pin" className="h-4 w-4 shrink-0" />
@@ -138,7 +149,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                   <p className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-xs text-white/70">
                     <span className="font-bold uppercase tracking-wider">{h.next.lastResult}</span>
                     <span>
-                      {last.home} <strong className="text-white">{last.score}</strong> {last.away}
+                      {last.eventName ? [last.eventName, last.notes].filter(Boolean).join(" · ") : <>{last.home} <strong className="text-white">{last.score}</strong> {last.away}</>}
                     </span>
                   </p>
                 )}
@@ -178,9 +189,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* 05 ACADEMY + 06 SHOP */}
+      {/* Academy and magazine */}
       <section className="grid grid-cols-1 gap-4 bg-paper lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Link href={`/${lang}/akademia`} className="group relative flex min-h-[260px] overflow-hidden bg-navy-900 text-white">
+        <Link href={`/${lang}/akademia/apliko`} className="group relative flex min-h-[260px] overflow-hidden bg-navy-900 text-white">
           {academyPhoto && (
             <div className="absolute inset-y-0 left-0 w-full sm:w-1/2">
               <MediaImage photo={academyPhoto} alt="" sizes="(min-width: 1024px) 32vw, 100vw" fill position="center 30%" />
@@ -198,35 +209,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </h2>
             <p className="mt-3 text-white/85">{h.academy.body}</p>
             <span className="btn btn-primary mt-6 w-fit">
-              {h.academy.cta}
+              {t.home.academy}
               <Icon name="arrowRight" className="h-4 w-4 transition group-hover:translate-x-1" />
             </span>
           </div>
         </Link>
 
-        <Link href={`/${lang}/dyqani`} className="group relative flex min-h-[260px] items-center overflow-hidden bg-surface">
-          <div className="relative z-10 p-8 lg:p-10">
-            <p className="eyebrow text-ink/60">{h.shop.eyebrow}</p>
-            <h2 className="display mt-3 text-3xl text-strong lg:text-[2.6rem]">
-              {h.shop.title.map((l) => (
-                <span key={l} className="block">
-                  {l}
-                </span>
-              ))}
-            </h2>
-            <p className="mt-3 text-ink/70">{h.shop.body}</p>
-            <span className="btn btn-primary mt-6 w-fit">
-              {h.shop.cta}
-              <Icon name="arrowRight" className="h-4 w-4 transition group-hover:translate-x-1" />
-            </span>
+        <Link href={`/${lang}/revista`} className="group flex min-h-[260px] items-center justify-between gap-5 bg-surface p-8 lg:p-10">
+          <div>
+            <h2 className="display text-3xl text-strong lg:text-[2.6rem]">{dict.magazine.title}</h2>
+            <p className="mt-3 text-ink/75">{issue ? t.magazine.intro : t.magazine.teaser}</p>
+            <span className="link-arrow mt-5">{dict.nav.magazine}<Icon name="arrowRight" className="h-4 w-4" /></span>
           </div>
-          <Image
-            src="/images/ks-tirana-crest.png"
-            alt=""
-            width={180}
-            height={221}
-            className="pointer-events-none absolute -right-6 top-1/2 h-[85%] w-auto -translate-y-1/2 opacity-20 transition duration-500 group-hover:scale-105 sm:right-6 sm:opacity-100"
-          />
+          {issue && <Image src={issue.cover} unoptimized alt="" width={140} height={185} className="max-h-36 w-auto max-w-[35%] object-contain" />}
         </Link>
       </section>
 
@@ -244,7 +239,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </Link>
           </Reveal>
           {historyPhoto && (
-            <Reveal y={0}>
+            <Reveal>
               <div className="relative">
                 <MediaImage photo={historyPhoto} sizes="(min-width: 1024px) 45vw, 100vw" className="archive aspect-[16/10]" />
                 <div className="pointer-events-none absolute inset-0 bg-blue-600/25 mix-blend-multiply" />

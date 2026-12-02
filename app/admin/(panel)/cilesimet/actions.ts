@@ -1,10 +1,10 @@
 "use server";
 
 import { requireStaff } from "@/lib/admin/session";
-import { AdminError, opt, required, run, webUrl } from "@/lib/admin/form";
+import { AdminError, bool, opt, required, run, webUrl } from "@/lib/admin/form";
 import { removeUpload, saveImage, savePdf, withUploads } from "@/lib/admin/uploads";
 import { DEFAULT_SETTINGS, mergeSettings, SOCIAL_LABELS, type SiteSettings, type SocialName } from "@/lib/club";
-import { ASSET_FIELDS, assetValue, CONTACT_FIELDS, setAsset } from "./fields";
+import { ASSET_FIELDS, assetValue, CONTACT_FIELDS, MEDIA_FIELDS, setAsset } from "./fields";
 import { z } from "zod";
 
 const base = "/admin/cilesimet";
@@ -24,13 +24,19 @@ export async function saveSettings(form: FormData) {
   await requireStaff();
   await run(base, async () => {
     await editSettings(async (settings) => {
-      for (const field of CONTACT_FIELDS) settings.contact[field.key] = required(form, field.key, field.label);
-      if (!z.email().safeParse(settings.contact.email).success) throw new AdminError("Shkruani një adresë të vlefshme emaili.");
+      for (const field of CONTACT_FIELDS) {
+        const value = field.optional ? opt(form, field.key) ?? "" : required(form, field.key, field.label);
+        if (value && field.type === "email" && !z.email().safeParse(value).success) throw new AdminError(`Kontrolloni adresën e fushës "${field.label}".`);
+        settings.contact[field.key] = value;
+      }
+      for (const { key, label } of MEDIA_FIELDS) settings.media[key] = webUrl(opt(form, key), label) ?? "";
       for (const name of Object.keys(SOCIAL_LABELS) as SocialName[]) {
         settings.socials[name] = webUrl(opt(form, name), SOCIAL_LABELS[name]) ?? "";
       }
-      const number = required(form, "whatsapp", "WhatsApp").replace(/[\s()+-]/g, "");
-      if (!/^[1-9]\d{6,14}$/.test(number)) throw new AdminError("Shkruani numrin e WhatsApp-it me prefiksin e shtetit.");
+      const enabled = bool(form, "tickets_enabled");
+      const number = (opt(form, "whatsapp") ?? "").replace(/[\s()+-]/g, "");
+      if ((enabled || number) && (!/^[1-9]\d{6,14}$/.test(number) || number === "355690000000")) throw new AdminError("Shkruani numrin zyrtar të WhatsApp-it me prefiksin e shtetit.");
+      settings.tickets.enabled = enabled;
       settings.tickets.whatsapp = number;
     });
   });

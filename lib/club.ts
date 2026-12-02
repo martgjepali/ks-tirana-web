@@ -7,9 +7,10 @@
 export type SocialName = "facebook" | "instagram" | "linkedin" | "youtube";
 
 export type SiteSettings = {
-  contact: { venue: string; address: string; phone: string; email: string };
+  contact: { venue: string; address: string; phone: string; email: string; academyEmail: string; pressEmail: string; partnershipEmail: string };
   socials: Record<SocialName, string>;
-  tickets: { whatsapp: string; images: string[] };
+  tickets: { enabled: boolean; whatsapp: string; images: string[] };
+  media: { logosUrl: string; guidelinesUrl: string; archiveUrl: string };
   mediaKitUrl: string;
   orgChartPdfUrl: string;
 };
@@ -20,14 +21,18 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     address: "Rruga e Kavajës, Tiranë",
     phone: "042 227 006",
     email: "info@kstirana.al",
+    academyEmail: "",
+    pressEmail: "",
+    partnershipEmail: "",
   },
   socials: {
-    facebook: "https://www.facebook.com/",
-    instagram: "https://www.instagram.com/",
-    linkedin: "https://www.linkedin.com/",
-    youtube: "https://www.youtube.com/",
+    facebook: "",
+    instagram: "",
+    linkedin: "",
+    youtube: "",
   },
-  tickets: { whatsapp: "355690000000", images: ["/images/demo/bileta.jpg", "/images/demo/bileta.jpg"] },
+  tickets: { enabled: false, whatsapp: "", images: [] },
+  media: { logosUrl: "", guidelinesUrl: "", archiveUrl: "" },
   mediaKitUrl: "",
   orgChartPdfUrl: "",
 };
@@ -47,10 +52,18 @@ export const whatsappLink = (number: string, text: string) =>
 /** Merges a saved settings document over the defaults (missing keys keep their default). */
 export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): SiteSettings {
   const s = saved ?? {};
+  const socials = { ...DEFAULT_SETTINGS.socials, ...s.socials };
+  for (const name of Object.keys(socials) as SocialName[]) {
+    if (/^https?:\/\/(?:www\.)?(?:facebook|instagram|linkedin|youtube)\.com\/?$/i.test(socials[name])) socials[name] = "";
+  }
+  const tickets = { ...DEFAULT_SETTINGS.tickets, ...s.tickets };
+  if (tickets.whatsapp === "355690000000") tickets.whatsapp = "";
+  tickets.enabled = tickets.enabled === true && /^[1-9]\d{6,14}$/.test(tickets.whatsapp);
   return {
     contact: { ...DEFAULT_SETTINGS.contact, ...s.contact },
-    socials: { ...DEFAULT_SETTINGS.socials, ...s.socials },
-    tickets: { ...DEFAULT_SETTINGS.tickets, ...s.tickets },
+    socials,
+    tickets,
+    media: { ...DEFAULT_SETTINGS.media, ...s.media },
     mediaKitUrl: s.mediaKitUrl ?? DEFAULT_SETTINGS.mediaKitUrl,
     orgChartPdfUrl: s.orgChartPdfUrl ?? DEFAULT_SETTINGS.orgChartPdfUrl,
   };

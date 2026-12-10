@@ -9,6 +9,8 @@ import { ConfirmButton, ImageInput, PhotoPicker, SubmitButton } from "@/componen
 import { loadLibrary } from "../../library";
 import { saveEntry, deleteEntry } from "../actions";
 import { MagazinePages } from "../../magazine";
+import { Suspense } from "react";
+import { FormDraft } from "@/components/admin/FormDraft";
 
 type Search = Record<string, string | string[] | undefined>;
 type Row = Record<string, string | number | boolean | string[] | null>;
@@ -93,6 +95,8 @@ export default async function EntryPage({ params, searchParams }: { params: Prom
         )}
         <Card>
           <form action={saveEntry.bind(null, key, routeId)} className="space-y-5">
+            {/* Keeps what was typed if the save fails (the page reloads with ?gabim=…). */}
+            <Suspense><FormDraft /></Suspense>
             <Grid>{section.fields.map((spec) => <EditorField key={spec.key} spec={spec} row={row} id={id} disciplines={disciplines} coaches={coaches} />)}</Grid>
             <SubmitButton>Ruaj</SubmitButton>
           </form>

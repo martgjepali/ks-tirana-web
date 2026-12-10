@@ -23,7 +23,9 @@
     "import:rosters": "tsx scripts/import-rosters.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "demo:seed": "tsx scripts/demo-data.ts seed",
-    "demo:clear": "tsx scripts/demo-data.ts clear"
+    "demo:clear": "tsx scripts/demo-data.ts clear",
+    "staff:photo": "tsx scripts/staff-photo.ts",
+    "import:news": "tsx scripts/import-wordpress-news.ts"
   },
   "dependencies": {
     "@better-auth/core": "1.7.27",

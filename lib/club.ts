@@ -13,6 +13,8 @@ export type SiteSettings = {
   media: { logosUrl: string; guidelinesUrl: string; archiveUrl: string };
   mediaKitUrl: string;
   orgChartPdfUrl: string;
+  /** Header image of the Disciplines page (admin → Cilësimet); empty = a club photo. */
+  disciplinesHeroUrl: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   media: { logosUrl: "", guidelinesUrl: "", archiveUrl: "" },
   mediaKitUrl: "",
   orgChartPdfUrl: "",
+  disciplinesHeroUrl: "",
 };
 
 export const SOCIAL_LABELS: Record<SocialName, string> = {
@@ -70,5 +73,6 @@ export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): 
     media: { ...DEFAULT_SETTINGS.media, ...s.media },
     mediaKitUrl: s.mediaKitUrl ?? DEFAULT_SETTINGS.mediaKitUrl,
     orgChartPdfUrl: s.orgChartPdfUrl ?? DEFAULT_SETTINGS.orgChartPdfUrl,
+    disciplinesHeroUrl: s.disciplinesHeroUrl ?? DEFAULT_SETTINGS.disciplinesHeroUrl,
   };
 }

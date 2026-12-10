@@ -24,6 +24,7 @@ export const ASSET_FIELDS = [
   { key: "ticket1", label: "Imazhi i dytë i biletave", pdf: false },
   { key: "mediaKitUrl", label: "Paketa për median (PDF)", pdf: true },
   { key: "orgChartPdfUrl", label: "Organigrama (PDF)", pdf: true },
+  { key: "disciplinesHeroUrl", label: "Fotoja kryesore e faqes Disiplinat", pdf: false },
 ] as const;
 
 type Asset = (typeof ASSET_FIELDS)[number]["key"];

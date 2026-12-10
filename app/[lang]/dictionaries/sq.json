@@ -323,6 +323,11 @@
       "empty": "Stafi i Akademisë do të prezantohet së shpejti.",
       "back": "Kthehu te Akademia",
       "apply": "Apliko në Akademi"
+    },
+    "news": {
+      "eyebrow": "Akademia",
+      "title": "Lajme nga Akademia",
+      "all": "Të gjitha lajmet e Akademisë"
     }
   },
   "calendar": {

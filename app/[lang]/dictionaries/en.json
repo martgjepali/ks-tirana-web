@@ -323,6 +323,11 @@
       "empty": "The Academy staff will be introduced soon.",
       "back": "Back to the Academy",
       "apply": "Apply to the Academy"
+    },
+    "news": {
+      "eyebrow": "Academy",
+      "title": "Academy news",
+      "all": "All Academy news"
     }
   },
   "calendar": {

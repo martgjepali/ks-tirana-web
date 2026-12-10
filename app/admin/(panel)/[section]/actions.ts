@@ -88,15 +88,28 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
         if (!id) values.set("author_id", user.id);
       }
       if (sectionKey === "ndeshjet") {
+        // A match has an opponent; a competition (championship, tournament) has a name instead.
+        // Common slips are fixed rather than refused, so entering a calendar stays quick.
+        if (values.get("event_name") && values.get("opponent")) {
+          // Both filled: it is a match, and the "competition name" belongs in the competition field.
+          if (!values.get("competition")) values.set("competition", values.get("event_name"));
+          values.set("event_name", null);
+        }
         const event = values.get("event_name");
-        if (Boolean(event) === Boolean(values.get("opponent"))) {
-          throw new AdminError("Plotësoni kundërshtarin për një ndeshje ose emrin për një garë.");
+        if (!event && !values.get("opponent")) {
+          throw new AdminError("Plotësoni kundërshtarin (për një ndeshje) ose emrin e garës (për një garë pa kundërshtar).");
+        }
+        if (event && (values.get("score_for") !== null || values.get("score_against") !== null)) {
+          // Competitions have no head-to-head score: keep the numbers in the notes instead.
+          const score = [values.get("score_for"), values.get("score_against")].filter((v) => v !== null).join(" – ");
+          values.set("notes_sq", [values.get("notes_sq"), `Rezultati: ${score}`].filter(Boolean).join("\n"));
+          values.set("score_for", null);
+          values.set("score_against", null);
         }
         const hasFor = values.get("score_for") !== null;
         const hasAgainst = values.get("score_against") !== null;
-        if (event && (hasFor || hasAgainst)) throw new AdminError("Shkruani rezultatin e garës te shënimet.");
         if (hasFor !== hasAgainst || (!event && values.get("status") === "finished" && !hasFor)) {
-          throw new AdminError("Plotësoni të dyja pikët për një rezultat. Rezultati është i detyrueshëm për ndeshjet e përfunduara.");
+          throw new AdminError("Për një ndeshje të përfunduar, plotësoni pikët e Tiranës dhe të kundërshtarit (ose zgjidhni statusin \"E planifikuar\").");
         }
       }
       if (sectionKey === "personat" && values.get("is_published") && !values.get("consent_confirmed")) {

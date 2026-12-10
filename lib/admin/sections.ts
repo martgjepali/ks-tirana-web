@@ -74,12 +74,12 @@ const sections: Record<string, Section> = {
   ndeshjet: {
     title: "Ndeshjet & kalendari", singular: "Aktivitet", table: "fixtures", name: "entry_name",
     fields: [
-      discipline(), { key: "opponent", label: "Kundërshtari", hint: "Për ndeshjet mes dy ekipeve." },
-      { key: "event_name", label: "Emri i garës", hint: "Për kampionate, turne ose gara pa kundërshtar." },
+      discipline(), { key: "opponent", label: "Kundërshtari (për ndeshje)", hint: "P.sh. KS Teuta. Lëreni bosh për një garë pa kundërshtar." },
+      { key: "event_name", label: "Emri i garës (pa kundërshtar)", hint: "P.sh. Kampionati Kombëtar i Notit. Për ndeshjet, përdorni \"Kundërshtari\"." },
       { key: "starts_at", label: "Data dhe ora (Tiranë)", kind: "datetime", required: true }, status(FIXTURE_STATUSES),
       { key: "venue", label: "Vendi" }, { key: "competition", label: "Gara" },
-      { key: "score_for", label: "Pikët e Tiranës", kind: "number", min: 0, max: 32767 },
-      { key: "score_against", label: "Pikët e kundërshtarit", kind: "number", min: 0, max: 32767 },
+      { key: "score_for", label: "Pikët e Tiranës", kind: "number", min: 0, max: 32767, hint: "Vetëm kur ndeshja ka përfunduar." },
+      { key: "score_against", label: "Pikët e kundërshtarit", kind: "number", min: 0, max: 32767, hint: "Vetëm kur ndeshja ka përfunduar." },
       pair("notes", "Shënime ose rezultat i garës"), { key: "is_home", label: "Ndeshje në shtëpi", kind: "check", initial: true },
     ],
     columns: [{ key: "entry_name", label: "Aktiviteti" }, disciplineColumn, { key: "starts_at", label: "Data", kind: "date" }, { key: "score", label: "Rezultati" }, statusColumn(FIXTURE_STATUSES)],

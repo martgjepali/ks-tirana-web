@@ -9,6 +9,18 @@ export function Footer({ lang, dict, settings }: { lang: Locale; dict: Dictionar
   const n = dict.nav;
   const a = dict.audit.nav;
   const socials = (Object.keys(SOCIAL_LABELS) as SocialName[]).filter((key) => settings.socials[key]);
+  const socialLinks = socials.map((name) => (
+    <a
+      key={name}
+      href={settings.socials[name]}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={SOCIAL_LABELS[name]}
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-white/85 transition hover:border-white hover:bg-white/10 hover:text-white"
+    >
+      <Icon name={name} className="h-5 w-5" />
+    </a>
+  ));
   const sections = [
     { title: f.club, links: [[n.history, "/klubi"], [n.partners, "/partneret"], [a.international, "/nderkombetare"]] },
     { title: f.sports, links: [[n.sports, "/sportet"], [n.academy, "/akademia"], [n.calendar, "/kalendari"], [f.join, "/akademia/apliko"]] },
@@ -36,10 +48,10 @@ export function Footer({ lang, dict, settings }: { lang: Locale; dict: Dictionar
             <p className="mt-3 text-sm text-white/80">{f.location}</p>
             <a className="mt-2.5 block break-words text-sm text-white/80 hover:underline" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>
             <Link className="mt-2.5 block text-sm text-white/80 hover:underline" href={`/${lang}/kontakt`}>{n.contact}</Link>
-            {socials.length > 0 && <div className="mt-2 flex flex-wrap">
-              {socials.map((name) => <a key={name} href={settings.socials[name]} target="_blank" rel="noreferrer" aria-label={SOCIAL_LABELS[name]} className="grid h-10 w-10 place-items-center hover:bg-white/10"><Icon name={name} className="h-5 w-5" /></a>)}
-            </div>}
+            {socials.length > 0 && <div className="mt-4 hidden gap-2 lg:flex">{socialLinks}</div>}
           </div>
+          {/* Phones: the icons get their own full-width row, evenly spaced on one line. */}
+          {socials.length > 0 && <div className="col-span-2 flex items-center gap-3 border-t border-white/15 pt-6 lg:hidden">{socialLinks}</div>}
         </div>
       </div>
       <div className="border-t border-white/15">

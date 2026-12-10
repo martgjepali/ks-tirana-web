@@ -51,7 +51,12 @@ export default async function EntryList({ params, searchParams }: { params: Prom
 
   return (
     <>
-      <PageHeader title={section.title} actions={!section.inbox && <LinkButton href={`${base}/i-ri`} icon="plus" compact>Shto {section.singular.toLocaleLowerCase("sq")}</LinkButton>} />
+      <PageHeader title={section.title} actions={!section.inbox && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {key === "ndeshjet" && <LinkButton href="/admin/importo-kalendarin" icon="upload" variant="ghost" compact>Importo kalendarin</LinkButton>}
+          <LinkButton href={`${base}/i-ri`} icon="plus" compact>Shto {section.singular.toLocaleLowerCase("sq")}</LinkButton>
+        </div>
+      )} />
       <Notice ok={sp.ok} error={sp.gabim} />
       {filters.length > 0 && (
         <form action={base} className="mb-4 flex flex-wrap items-end gap-2 sm:mb-5 sm:gap-3">

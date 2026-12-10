@@ -9,12 +9,14 @@ import { NewsCard } from "@/components/NewsCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SponsorBand } from "@/components/SponsorBand";
 import { Jersey } from "@/components/Jersey";
-import { calendarHref, CLUB, getHeroPhoto, getHomeFixtures, getNews, getShowcasePhotos, type Fixture } from "@/lib/data/site";
-import { getMagazineIssues } from "@/lib/data/club";
+import { calendarHref, CLUB, getHeroPhoto, getHomeFixtures, getMediaPhotos, getNews, getShowcasePhotos, type Fixture } from "@/lib/data/site";
+import { getHistory, getMagazineIssues } from "@/lib/data/club";
+import { HistoryCarousel, type HistorySlide } from "@/components/HistoryCarousel";
 import { HeroGallery } from "@/components/HeroGallery";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, pageUrl, siteOrigin } from "@/lib/seo";
 import { SPORT_GROUPS } from "@/lib/sport-groups";
+import { getDisciplines } from "@/lib/data/sports";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -26,15 +28,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">) {
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, news, fixtures, heroSets, academyPhoto, historyPhoto, [issue]] = await Promise.all([
+  const [dict, news, fixtures, heroSets, academyPhoto, historyPhotos, history, [issue], disciplines] = await Promise.all([
     getDictionary(lang),
     getNews(lang, 6),
     getHomeFixtures(lang, 4),
     Promise.all(["volejboll-femra", "basketboll-meshkuj", "atletike"].map((discipline) =>
       getShowcasePhotos(lang, { discipline, orientation: "landscape", limit: 1 }))),
     getHeroPhoto(lang, "basketboll-meshkuj", 1),
-    getHeroPhoto(lang, "volejboll-meshkuj", 2),
+    // History carousel: one photo from each of several disciplines.
+    getMediaPhotos(lang, 1, 7),
+    getHistory(lang),
     getMagazineIssues(lang),
+    getDisciplines(lang),
   ]);
   const h = dict.home;
   const t = dict.audit;
@@ -43,6 +48,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   // Newest activity first in the card; the rest of the season below it. Everything comes from the calendar.
   const [next, ...upcoming] = fixtures.upcoming;
   const results = fixtures.results.slice(0, 3);
+  // Archive photos from admin → Historia e klubit first, then photos from different disciplines.
+  const historySlides: HistorySlide[] = [
+    ...history.archive.filter((e) => e.image).map((e): HistorySlide => ({ kind: "archive", image: { src: e.image!, alt: e.title } })),
+    ...historyPhotos.map((photo): HistorySlide => ({ kind: "photo", photo })),
+  ];
   const title = (f: Fixture) => f.eventName ?? `${f.home} ${f.score ?? h.next.vs} ${f.away}`;
 
   return (
@@ -202,21 +212,31 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </Link>
           </div>
           <StaggerGroup className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-            {SPORT_GROUPS.map((g) => (
-              <StaggerItem key={g.key}>
-                <Link
-                  href={g.slugs.length === 1 ? `/${lang}/sportet/${g.slugs[0]}` : `/${lang}/sportet?sport=${g.key}`}
-                  className="group relative flex h-full min-h-[88px] flex-col items-center justify-center gap-2 rounded-sm bg-surface px-3 py-4 text-center text-strong transition hover:bg-blue-500 hover:text-white"
-                >
-                  <Icon name={g.icon} className="h-7 w-7" />
-                  <span className="text-sm font-bold">{g.name[lang]}</span>
-                  <Icon
-                    name="arrowRight"
-                    className="absolute bottom-3 right-3 h-4 w-4 opacity-0 transition group-hover:opacity-100"
-                  />
-                </Link>
-              </StaggerItem>
-            ))}
+            {SPORT_GROUPS.map((g) => {
+              // Same look as the Disciplines page: the sport's photo under a navy veil, lifting on hover.
+              const cover = disciplines.find((d) => g.slugs.includes(d.slug) && d.cover)?.cover;
+              return (
+                <StaggerItem key={g.key}>
+                  <Link
+                    href={g.slugs.length === 1 ? `/${lang}/sportet/${g.slugs[0]}` : `/${lang}/sportet?sport=${g.key}`}
+                    className="group relative flex aspect-[4/3] h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-sm bg-navy-900 px-3 py-4 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:aspect-[4/5]"
+                  >
+                    {cover && (
+                      <>
+                        <MediaImage photo={cover} alt="" sizes="(min-width: 1024px) 12vw, (min-width: 640px) 25vw, 50vw" fill position="center 30%" className="motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-350 motion-safe:group-hover:[&_img]:scale-[1.05]" />
+                        <div className="pointer-events-none absolute inset-0 bg-navy-900/70 motion-safe:transition-colors motion-safe:duration-350 group-hover:bg-navy-900/40" />
+                      </>
+                    )}
+                    <Icon name={g.icon} className="relative h-7 w-7" />
+                    <span className="relative text-sm font-bold">{g.name[lang]}</span>
+                    <Icon
+                      name="arrowRight"
+                      className="absolute bottom-3 right-3 h-4 w-4 opacity-0 transition group-hover:opacity-100"
+                    />
+                  </Link>
+                </StaggerItem>
+              );
+            })}
           </StaggerGroup>
         </div>
       </section>
@@ -270,12 +290,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <Icon name="arrowRight" className="h-3.5 w-3.5" />
             </Link>
           </Reveal>
-          {historyPhoto && (
+          {historySlides.length > 0 && (
             <Reveal>
-              <div className="relative">
-                <MediaImage photo={historyPhoto} sizes="(min-width: 1024px) 45vw, 100vw" className="archive aspect-[16/10]" />
-                <div className="pointer-events-none absolute inset-0 bg-blue-600/25 mix-blend-multiply" />
-              </div>
+              <HistoryCarousel slides={historySlides} label={h.history.eyebrow} />
             </Reveal>
           )}
         </div>

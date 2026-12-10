@@ -9,7 +9,8 @@ import { roleLabel } from "@/components/PersonCard";
 import { Icon, type IconName } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCoaches, getDisciplines } from "@/lib/data/sports";
-import { getHeroPhoto, getPrograms } from "@/lib/data/site";
+import { getHeroPhoto, getNews, getPrograms } from "@/lib/data/site";
+import { NewsCard } from "@/components/NewsCard";
 import { getAcademyStaff } from "@/lib/data/club";
 import { AcademyStaffCard } from "@/components/AcademyStaffCard";
 import { pageMetadata } from "@/lib/seo";
@@ -27,13 +28,15 @@ const VALUE_ICONS: IconName[] = ["users", "chart", "trophy"];
 export default async function AcademyPage({ params }: PageProps<"/[lang]/akademia">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, programs, staff, coaches, hero, disciplines] = await Promise.all([
+  const [dict, programs, staff, coaches, hero, disciplines, academyNews] = await Promise.all([
     getDictionary(lang),
     getPrograms(lang),
     getAcademyStaff(lang, 4),
     getCoaches(lang, 4),
     getHeroPhoto(lang, "basketboll-meshkuj", 4),
     getDisciplines(lang),
+    // Academy news appear here automatically (news category "Akademia").
+    getNews(lang, 4, { category: "akademia" }),
   ]);
   // A programme without its own wide photo falls back to its discipline cover.
   const coverOf = (slug: string) => disciplines.find((d) => d.slug === slug)?.cover ?? null;
@@ -129,6 +132,28 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
           )}
         </div>
       </section>
+
+      {/* Academy news */}
+      {academyNews.length > 0 && (
+        <section className="bg-surface py-10 lg:py-12">
+          <div className="wrap">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="section-label">{a.news.title}</h2>
+              <Link href={`/${lang}/lajme?filtri=academy`} className="link-arrow">
+                {a.news.all}
+                <Icon name="arrowRight" className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {academyNews.map((item) => (
+                <li key={item.slug}>
+                  <NewsCard item={item} href={`/${lang}/lajme/${item.slug}`} label={a.news.eyebrow} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Values band */}
       <section className="bg-navy-900 text-white">

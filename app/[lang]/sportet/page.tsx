@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
 import { getDisciplines } from "@/lib/data/sports";
+import Image from "next/image";
 import { getHeroPhoto } from "@/lib/data/site";
+import { getSiteSettings } from "@/lib/data/club";
 import { sportIcon } from "@/lib/sport-icons";
 import { MediaImage } from "@/components/MediaImage";
 import { Icon } from "@/components/Icons";
@@ -25,7 +27,9 @@ const tileName = (name: string) => name.replace(/^(Volejboll|Basketboll) (femra|
 export default async function SportsPage({ params, searchParams }: PageProps<"/[lang]/sportet">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, disciplines, hero] = await Promise.all([getDictionary(lang), getDisciplines(lang), getHeroPhoto(lang, "atletike", 1)]);
+  const [dict, disciplines, hero, settings] = await Promise.all([getDictionary(lang), getDisciplines(lang), getHeroPhoto(lang, "atletike", 1), getSiteSettings()]);
+  // The header image can be replaced in admin → Cilësimet (e.g. the club's multisport image).
+  const customHero = settings.disciplinesHeroUrl;
 
   const requested = (await searchParams).sport;
   const group = SPORT_GROUPS.find((item) => item.key === requested);
@@ -37,9 +41,15 @@ export default async function SportsPage({ params, searchParams }: PageProps<"/[
           <Reveal className="px-6 py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+6rem))]">
             <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl lg:text-[5.5rem]">{dict.sports.hero.title}</h1>
           </Reveal>
-          {hero && (
+          {(customHero || hero) && (
             <div className="px-4 pb-4 lg:py-3 lg:pl-0 lg:pr-[max(1rem,calc((100vw-1360px)/2+1rem))]">
-              <MediaImage photo={hero} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="aspect-[16/7] lg:aspect-[16/5]" position="center 20%" />
+              {customHero ? (
+                <div className="relative aspect-[16/7] overflow-hidden lg:aspect-[16/5]">
+                  <Image src={customHero} alt="" fill unoptimized priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+                </div>
+              ) : (
+                <MediaImage photo={hero!} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="aspect-[16/7] lg:aspect-[16/5]" position="center 20%" />
+              )}
             </div>
           )}
         </div>

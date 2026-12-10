@@ -8,7 +8,7 @@ export function AcademyStaffCard({ member, sizes, showBio = false }: { member: A
     <article>
       <div className="relative aspect-[16/11] overflow-hidden bg-[#eef3fa] [:root[data-theme=dark]_&]:bg-surface">
         {member.photo ? (
-          <Image src={member.photo} alt="" fill unoptimized sizes={sizes} className="object-cover" style={{ objectPosition: "center 20%" }} />
+          <Image src={member.photo} alt="" fill unoptimized sizes={sizes} className="object-cover" style={{ objectPosition: "center 40%" }} />
         ) : (
           <div className="flex h-full items-center justify-center">
             <Icon name="users" className="h-10 w-10 text-navy-700/25" />

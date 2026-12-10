@@ -15,10 +15,10 @@ export type SportGroup = {
 export const SPORT_GROUPS: SportGroup[] = [
   { key: "volejboll", name: { sq: "Volejboll", en: "Volleyball" }, icon: "volley", slugs: ["volejboll-femra", "volejboll-meshkuj"] },
   { key: "basketboll", name: { sq: "Basketboll", en: "Basketball" }, icon: "hoop", slugs: ["basketboll-femra", "basketboll-meshkuj"] },
-  { key: "karate", name: { sq: "Karate", en: "Karate" }, icon: "boxing", slugs: ["karate"] },
+  { key: "karate", name: { sq: "Karate", en: "Karate" }, icon: "karate", slugs: ["karate"] },
   { key: "atletike", name: { sq: "Atletikë", en: "Athletics" }, icon: "run", slugs: ["atletike"] },
   { key: "not", name: { sq: "Not", en: "Swimming" }, icon: "swim", slugs: ["not"] },
-  { key: "judo", name: { sq: "Judo", en: "Judo" }, icon: "wrestling", slugs: ["xhudo"] },
+  { key: "judo", name: { sq: "Judo", en: "Judo" }, icon: "judo", slugs: ["xhudo", "judo"] },
   { key: "mundje", name: { sq: "Mundje", en: "Wrestling" }, icon: "wrestling", slugs: ["mundje-e-lire", "mundje-greko-romake"] },
   {
     key: "te-tjera",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { getLatestPhotos, getNews, type NewsFilter, type NewsItem } from "@/lib/data/site";
+import { getMediaPhotos, getNews, type NewsFilter, type NewsItem } from "@/lib/data/site";
 import { getSiteSettings } from "@/lib/data/club";
 import { getDisciplines } from "@/lib/data/sports";
 import { pageMetadata } from "@/lib/seo";
@@ -30,7 +30,7 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
   const requested = sp.filtri;
   const filter = FILTERS.find((f) => f === requested);
   const [dict, disciplines, photos, settings] = await Promise.all([
-    getDictionary(lang), getDisciplines(lang), getLatestPhotos(lang, 5), getSiteSettings(),
+    getDictionary(lang), getDisciplines(lang), getMediaPhotos(lang, 1, 5), getSiteSettings(),
   ]);
   const discipline = disciplines.find(({ slug }) => slug === sp.disiplina);
   const news = await getNews(lang, 48, { filter, disciplineId: discipline?.id });

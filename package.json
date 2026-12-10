@@ -21,7 +21,9 @@
     "photos:pull": "tsx scripts/pull-photos.ts",
     "dev:setup": "npm run db:up && npm run db:pull && npm run photos:pull",
     "import:rosters": "tsx scripts/import-rosters.ts",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "demo:seed": "tsx scripts/demo-data.ts seed",
+    "demo:clear": "tsx scripts/demo-data.ts clear"
   },
   "dependencies": {
     "@better-auth/core": "1.7.27",

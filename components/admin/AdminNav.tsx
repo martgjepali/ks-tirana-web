@@ -16,10 +16,19 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: IconN
       { href: "/admin/disiplinat", label: "Disiplinat", icon: "trophy" },
       { href: "/admin/personat", label: "Sportistët & stafi", short: "Sportistët", icon: "users" },
       { href: "/admin/fotot", label: "Fotot", icon: "camera" },
-      { href: "/admin/akademia", label: "Programet e Akademisë", short: "Akademia", icon: "run" },
+      { href: "/admin/historia", label: "Historia e klubit", short: "Historia", icon: "clock" },
+      { href: "/admin/projektet", label: "Projektet ndërkombëtare", short: "Projektet", icon: "org" },
       { href: "/admin/produktet", label: "Produktet (Shop)", short: "Produktet", icon: "shirt" },
       { href: "/admin/revista", label: "Revista", icon: "book" },
       { href: "/admin/partneret", label: "Partnerët & sponsorët", short: "Partnerët", icon: "handshake" },
+    ],
+  },
+  {
+    title: "Akademia",
+    items: [
+      { href: "/admin/tekstet/academy", label: "Faqja e Akademisë", short: "Faqja", icon: "home" },
+      { href: "/admin/akademia", label: "Programet e Akademisë", short: "Programet", icon: "run" },
+      { href: "/admin/stafi-akademise", label: "Stafi i Akademisë", short: "Stafi", icon: "users" },
     ],
   },
   {
@@ -82,7 +91,11 @@ export function AdminNav({ badges, staff, signOut, isAdministrator }: { badges: 
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const menuId = useId();
-  const active = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const matches = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  // The most specific item wins: /admin/tekstet/academy highlights "Faqja e Akademisë", not "Tekstet".
+  const allHrefs = GROUPS.flatMap((g) => g.items.map((i) => i.href));
+  const active = (href: string) =>
+    matches(href) && !allHrefs.some((other) => other !== href && other.startsWith(`${href}/`) && matches(other));
   const allowed = (href: string) => isAdministrator || !["/admin/aplikimet", "/admin/mesazhet", "/admin/perdoruesit"].includes(href);
   const groups = GROUPS.map((group) => ({ ...group, items: group.items.filter(({ href }) => allowed(href)) })).filter(({ items }) => items.length > 0);
   const tabs = TABS.filter(({ href }) => allowed(href));

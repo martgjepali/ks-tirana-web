@@ -97,6 +97,24 @@ export const getLatestPhotos = cache(async (lang: Locale, limit: number): Promis
   return rows.map((r) => toPhotoRef(r, lang));
 });
 
+/**
+ * Photos for the Media Center, spread across disciplines: the newest few of
+ * each published discipline, interleaved so one sport never fills the page.
+ */
+export const getMediaPhotos = cache(async (lang: Locale, perDiscipline: number, limit: number): Promise<PhotoRef[]> => {
+  await connection();
+  const rows = await query<PhotoRow & { rank: number }>(
+    `SELECT * FROM (
+       SELECT ${PHOTO_COLUMNS("ph")}, d.sort_order AS d_order,
+              row_number() OVER (PARTITION BY ph.discipline_id ORDER BY ph.is_featured DESC, ph.taken_at DESC NULLS LAST, ph.sort_order) AS rank
+       FROM photos ph JOIN disciplines d ON d.id = ph.discipline_id
+       WHERE d.is_published AND ${photoVisible("ph")}
+     ) x WHERE rank <= $1 ORDER BY rank, d_order LIMIT $2`,
+    [perDiscipline, limit],
+  );
+  return rows.map((r) => toPhotoRef(r, lang));
+});
+
 // ------------------------------------------------------------------- news
 
 export type NewsCategory = "lajm" | "akademia" | "intervista" | "klubi" | "komuniteti" | "nderkombetare";
@@ -257,6 +275,22 @@ export const getNextAndLast = cache(async (lang: Locale) => {
   ]);
   return { next: next ? toFixture(next, lang) : null, last: last ? toFixture(last, lang) : null };
 });
+
+/** Upcoming activities and latest results for the home page (published automatically as staff add them). */
+export const getHomeFixtures = cache(async (lang: Locale, count: number) => {
+  await connection();
+  const [upcoming, results] = await Promise.all([
+    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND ${UPCOMING} ORDER BY f.starts_at LIMIT $1`, [count]),
+    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status = 'finished' AND f.starts_at <= now() ORDER BY f.starts_at DESC LIMIT $1`, [count]),
+  ]);
+  return { upcoming: upcoming.map((r) => toFixture(r, lang)), results: results.map((r) => toFixture(r, lang)) };
+});
+
+/** Link to one activity on the calendar page (its month, scrolled to the row). */
+export function calendarHref(lang: Locale, fixture: Pick<Fixture, "id" | "startsAt">) {
+  const month = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" }).format(new Date(fixture.startsAt));
+  return `/${lang}/kalendari?muaji=${month}#aktiviteti-${fixture.id}`;
+}
 
 /** Every fixture in one calendar month (Tirana time), optionally for some disciplines. */
 export const getFixturesForMonth = cache(

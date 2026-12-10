@@ -1,5 +1,5 @@
 import "server-only";
-import { FIXTURE_STATUSES, NEWS_CATEGORIES, PRODUCT_CATEGORIES, ROLES } from "./lookups";
+import { FIXTURE_STATUSES, HISTORY_KINDS, NEWS_CATEGORIES, PRODUCT_CATEGORIES, PROJECT_KINDS, ROLES } from "./lookups";
 
 export type Options = { value: string | number; label: string }[];
 type FieldKind = "text" | "textarea" | "number" | "datetime" | "check" | "select" | "slug" | "sizes" | "url" | "photo" | "portrait" | "image";
@@ -133,6 +133,17 @@ const sections: Record<string, Section> = {
     columns: [{ key: "name_sq", label: "Programi" }, disciplineColumn, publication],
     list: `SELECT t.id, t.name_sq, t.is_published, d.name_sq AS discipline FROM academy_programs t ${withDiscipline} ORDER BY t.sort_order, t.id`,
   },
+  "stafi-akademise": {
+    title: "Stafi i Akademisë", singular: "Anëtar i stafit", table: "academy_staff", name: "full_name",
+    fields: [
+      { key: "full_name", label: "Emri i plotë", required: true },
+      pair("role", "Roli në Akademi", false, "text"), discipline(false), pair("bio", "Biografia e shkurtër"),
+      { key: "photo_url", label: "Fotoja", kind: "image", hint: "Portret vertikal. Pa foto shfaqet një ikonë." },
+      order, published(),
+    ],
+    columns: [{ key: "full_name", label: "Emri" }, disciplineColumn, publication],
+    list: `SELECT t.id, t.full_name, t.is_published, d.name_sq AS discipline FROM academy_staff t ${withDiscipline} ORDER BY t.sort_order, t.full_name, t.id`,
+  },
   aplikimet: {
     title: "Aplikimet në Akademi", singular: "Aplikim", table: "academy_applications", name: "child_name",
     fields: [status(APPLICATION_STATUSES), { key: "staff_notes", label: "Shënime të stafit", kind: "textarea" }],
@@ -177,6 +188,33 @@ const sections: Record<string, Section> = {
     ],
     columns: [{ key: "name", label: "Partneri" }, { key: "sort_order", label: "Rendi" }, publication],
     list: "SELECT t.id, t.name, t.sort_order, t.is_published FROM partners t ORDER BY t.sort_order, t.id",
+  },
+  historia: {
+    title: "Historia e klubit", singular: "Hyrje historike", table: "history_entries", name: "title_sq",
+    fields: [
+      { key: "kind", label: "Lloji", kind: "select", options: HISTORY_KINDS, initial: "milestone", required: true },
+      { key: "year_label", label: "Viti / periudha", hint: "P.sh. 1920 ose 1952–1963. Te legjendat: disiplina." },
+      { key: "sort_year", label: "Viti për renditjen", kind: "number", min: 1800, max: 2100, hint: "Kronologjia renditet sipas këtij viti." },
+      pair("title", "Titulli / emri", true, "text"), pair("body", "Përshkrimi"), discipline(false),
+      { key: "image_url", label: "Foto arkivore", kind: "image", hint: "Për lloji \"Foto arkivore\": përshkrimi shfaqet poshtë fotos." },
+      { key: "source", label: "Burimi", hint: "Nga vjen informacioni, p.sh. arkivi i klubit." },
+      order, published(true),
+    ],
+    columns: [{ key: "title_sq", label: "Titulli" }, { key: "kind", label: "Lloji", options: HISTORY_KINDS }, { key: "year_label", label: "Viti" }, publication],
+    list: "SELECT t.id, t.title_sq, t.kind, t.year_label, t.is_published FROM history_entries t ORDER BY t.kind, t.sort_year NULLS LAST, t.sort_order, t.id",
+  },
+  projektet: {
+    title: "Marrëdhëniet ndërkombëtare & projektet", singular: "Projekt", table: "projects", name: "title_sq",
+    fields: [
+      { key: "kind", label: "Lloji", kind: "select", options: PROJECT_KINDS, initial: "project", required: true },
+      pair("title", "Titulli", true, "text"), slug,
+      { key: "partner", label: "Partneri / organizata" }, { key: "country", label: "Vendi" },
+      pair("period", "Periudha", false, "text"), pair("summary", "Përmbledhja"), pair("body", "Përshkrimi i plotë"),
+      { key: "image_url", label: "Fotoja", kind: "image" }, { key: "link_url", label: "Lidhje e jashtme", kind: "url" },
+      order, published(),
+    ],
+    columns: [{ key: "title_sq", label: "Titulli" }, { key: "kind", label: "Lloji", options: PROJECT_KINDS }, publication],
+    list: "SELECT t.id, t.title_sq, t.kind, t.is_published FROM projects t ORDER BY t.sort_order, t.id",
   },
   revista: {
     title: "Revista", singular: "Numër i revistës", table: "magazine_issues", name: "number",

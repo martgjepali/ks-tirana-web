@@ -6,6 +6,9 @@ export const CONTACT_FIELDS: { key: keyof SiteSettings["contact"]; label: string
   { key: "phone", label: "Telefoni", type: "tel" },
   { key: "email", label: "Email", type: "email" },
   { key: "academyEmail", label: "Email i Akademisë", type: "email", optional: true },
+  { key: "pressName", label: "Personi përgjegjës për median", optional: true },
+  { key: "pressRole", label: "Roli i personit për median", optional: true },
+  { key: "pressPhone", label: "Telefoni për median", type: "tel", optional: true },
   { key: "pressEmail", label: "Email për median", type: "email", optional: true },
   { key: "partnershipEmail", label: "Email për partneritetet", type: "email", optional: true },
 ];

@@ -10,6 +10,8 @@ import { Icon, type IconName } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCoaches, getDisciplines } from "@/lib/data/sports";
 import { getHeroPhoto, getPrograms } from "@/lib/data/site";
+import { getAcademyStaff } from "@/lib/data/club";
+import { AcademyStaffCard } from "@/components/AcademyStaffCard";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/akademia">): Promise<Metadata> {
@@ -25,9 +27,10 @@ const VALUE_ICONS: IconName[] = ["users", "chart", "trophy"];
 export default async function AcademyPage({ params }: PageProps<"/[lang]/akademia">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, programs, coaches, hero, disciplines] = await Promise.all([
+  const [dict, programs, staff, coaches, hero, disciplines] = await Promise.all([
     getDictionary(lang),
     getPrograms(lang),
+    getAcademyStaff(lang, 4),
     getCoaches(lang, 4),
     getHeroPhoto(lang, "basketboll-meshkuj", 4),
     getDisciplines(lang),
@@ -87,12 +90,22 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
               ))}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink/70">{a.coaches.body}</p>
-            <Link href={`/${lang}/sportet`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-500 underline underline-offset-4">
+            <Link href={`/${lang}/akademia/stafi`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-500 underline underline-offset-4">
               {a.coaches.cta}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Link>
           </Reveal>
-          {coaches.length > 0 ? (
+          {staff.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {staff.map((m) => (
+                <li key={m.id}>
+                  <Link href={`/${lang}/akademia/stafi#stafi-${m.id}`} className="group block [&_h3]:group-hover:text-blue-500">
+                    <AcademyStaffCard member={m} sizes="(min-width: 1024px) 16vw, 45vw" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : coaches.length > 0 ? (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {coaches.map((c) => (
                 <li key={c.href}>

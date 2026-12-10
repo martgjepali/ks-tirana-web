@@ -64,7 +64,9 @@
       "calendar": "Kalendari",
       "vs": "VS",
       "empty": "Ndeshja e radhës do të njoftohet së shpejti.",
-      "lastResult": "Rezultati i fundit"
+      "lastResult": "Rezultati i fundit",
+      "upcoming": "Aktivitetet e ardhshme",
+      "results": "Rezultatet e fundit"
     },
     "sports": {
       "title": "Sportet tanë",
@@ -313,6 +315,14 @@
       "fee": "Tarifa",
       "after": "Pas aplikimit",
       "afterBody": "Stafi i Akademisë do t'ju kontaktojë për hapat e mëtejshëm."
+    },
+    "staff": {
+      "eyebrow": "Akademia",
+      "title": "Stafi i Akademisë",
+      "body": "Trajnerët dhe stafi që punojnë çdo ditë me fëmijët dhe të rinjtë e KS Tiranës.",
+      "empty": "Stafi i Akademisë do të prezantohet së shpejti.",
+      "back": "Kthehu te Akademia",
+      "apply": "Apliko në Akademi"
     }
   },
   "calendar": {
@@ -496,6 +506,16 @@
       "disciplines": "Disiplina sportive",
       "people": "Sportistë dhe trajnerë",
       "photos": "Fotografi në arkiv"
+    },
+    "sections": {
+      "timeline": "Kronologjia",
+      "timelineBody": "Ngjarjet kryesore të klubit, që nga viti 1908.",
+      "trophies": "Trofetë dhe titujt",
+      "records": "Rekordet",
+      "legends": "Legjendat",
+      "archive": "Arkivi fotografik",
+      "archiveBody": "Fotografi nga arkivi i klubit, me përshkrimin e tyre.",
+      "source": "Burimi: arkivi i klubit dhe faqja e mëparshme e KS Tiranës."
     }
   },
   "org": {
@@ -507,51 +527,60 @@
       ],
       "body": "Një strukturë që mbështet zhvillimin e sporteve, kontribuon në rritjen e talenteve dhe forcon komunitetin."
     },
-    "label": "Strukturë ilustruese",
-    "note": "Kjo paraqitje është një strukturë ilustruese e përgjithshme dhe nuk përfaqëson domosdoshmërisht strukturën aktuale të klubit.",
+    "label": "Struktura organizative",
+    "note": "Sipas organigramës zyrtare të KS Tiranës.",
     "download": "Shkarko PDF",
     "unit": "Njësia {n}",
     "responsibilities": "Përgjegjësitë kryesore",
     "close": "Mbyll",
     "root": {
-      "name": "Drejtimi",
-      "body": "Drejton klubin, miraton strategjinë dhe koordinon punën e të gjitha njësive.",
+      "name": "Drejtori i Klubit",
+      "body": "Drejton klubin dhe koordinon punën e sektorëve dhe të të gjitha disiplinave sportive.",
       "items": [
-        "Strategjia dhe objektivat e klubit",
-        "Miratimi i buxhetit dhe i strukturës",
-        "Përfaqësimi institucional",
-        "Mbikëqyrja e njësive"
+        "Drejtimi i përgjithshëm i klubit",
+        "Koordinimi i sektorëve",
+        "Përfaqësimi i klubit"
       ]
     },
     "units": [
       {
-        "name": "Zhvillimi sportiv",
-        "body": "Përgjegjëse për koordinimin dhe mbështetjen e zhvillimit të aktiviteteve sportive, në bashkëpunim me njësitë e tjera të klubit.",
+        "name": "Sektori Administrativ & Ligjor",
+        "body": "Mbulon administratën e klubit dhe çështjet ligjore.",
         "items": [
-          "Mbështetja e programeve sportive",
-          "Koordinimi me stafet dhe njësitë përkatëse",
-          "Nxitja e zhvillimit të talenteve",
-          "Ndjekja dhe vlerësimi i progresit"
+          "Administrata e klubit",
+          "Çështjet ligjore"
         ]
       },
       {
-        "name": "Akademia",
-        "body": "Organizon programet për të rinjtë, grupmoshat dhe pranimet në Akademi.",
+        "name": "Sektori i Financës",
+        "body": "Menaxhon financat e klubit.",
         "items": [
-          "Programet sipas grupmoshave",
-          "Pranimet dhe komunikimi me prindërit",
-          "Koordinimi i trajnerëve të Akademisë",
-          "Zhvillimi i plotë i sportistëve të rinj"
+          "Financat e klubit"
         ]
       },
       {
-        "name": "Administrata & Komunikimi",
-        "body": "Mbështet funksionimin e përditshëm të klubit, dokumentet, median dhe partneritetet.",
+        "name": "Sektori Mbështetës",
+        "body": "Mbështet ekipet dhe veprimtaritë e klubit.",
         "items": [
-          "Dokumentet dhe transparenca",
-          "Komunikimi me median dhe publikun",
-          "Partneritetet dhe sponsorizimet",
-          "Ambientet dhe logjistika"
+          "Mbështetja e ekipeve dhe e aktiviteteve"
+        ]
+      },
+      {
+        "name": "Sektori i Trajnerëve",
+        "body": "Bashkon trajnerët e disiplinave sportive të klubit.",
+        "items": [
+          "Basketboll",
+          "Volejboll",
+          "Not",
+          "Judo",
+          "Peshëngritje",
+          "Boks",
+          "Mundje",
+          "Taekwondo",
+          "Atletikë",
+          "Çiklizëm",
+          "Qitje",
+          "Shah"
         ]
       }
     ],
@@ -782,7 +811,18 @@
         "finished": "Përfunduar",
         "postponed": "Shtyrë",
         "cancelled": "Anuluar"
-      }
+      },
+      "weekdays": [
+        "H",
+        "M",
+        "M",
+        "E",
+        "P",
+        "S",
+        "D"
+      ],
+      "dayEvents": "Aktivitetet më {day}",
+      "allSports": "Të gjitha"
     },
     "academy": {
       "all": "Të gjitha moshat",
@@ -817,12 +857,27 @@
       "kit": "Paketa për median (PDF)",
       "logos": "Logot zyrtare",
       "guidelines": "Udhëzuesi i identitetit",
-      "archive": "Arkivi zyrtar i fotografive"
+      "archive": "Arkivi zyrtar i fotografive",
+      "logoTitle": "Logoja zyrtare",
+      "logoCrest": "Stema (PNG, sfond transparent)",
+      "logoHorizontal": "Logoja horizontale (PNG, sfond transparent)",
+      "contactTitle": "Kontakti për median",
+      "contactBody": "Për intervista, akreditime dhe fotografi, kontaktoni:",
+      "photosBody": "Fotografi nga disiplinat e klubit. Në botim, përmendni “KS Tirana”."
     },
     "international": {
       "title": "Marrëdhënie dhe projekte ndërkombëtare",
       "description": "Njoftime për bashkëpunimet dhe projektet ndërkombëtare të KS Tiranës.",
-      "empty": "Njoftimet për projektet do të publikohen këtu."
+      "empty": "Njoftimet për projektet do të publikohen këtu.",
+      "relations": "Marrëdhëniet ndërkombëtare",
+      "projects": "Projektet",
+      "network": "Rrjeti ndërkombëtar",
+      "news": "Njoftime",
+      "partner": "Partneri",
+      "country": "Vendi",
+      "period": "Periudha",
+      "visit": "Vizito faqen",
+      "contact": "Për bashkëpunime ndërkombëtare, na kontaktoni"
     },
     "partners": {
       "institutional": "Mbështetja institucionale",

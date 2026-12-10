@@ -17,6 +17,13 @@ async function main() {
     const applied = new Set(rows.map(({ name }) => name));
     const missing = files.filter((file) => !applied.has(file));
     if (missing.length > 0) throw new Error(`Apply the pending migrations to production before deploying: ${missing.join(", ")}`);
+    // Test rows from `npm run demo:seed` are allowed on a preview, but the club should launch without them.
+    const { rows: [demo] } = await pool.query<{ total: number }>(
+      `SELECT ((SELECT count(*) FROM news WHERE is_demo) + (SELECT count(*) FROM fixtures WHERE is_demo)
+             + (SELECT count(*) FROM academy_programs WHERE is_demo) + (SELECT count(*) FROM academy_staff WHERE is_demo)
+             + (SELECT count(*) FROM projects WHERE is_demo))::int AS total`,
+    );
+    if (demo.total > 0) console.warn(`Warning: production still has ${demo.total} test rows. Remove them with: npm run demo:clear -- --remote`);
   } catch (error) {
     if ((error as { code?: string }).code === "42P01") {
       throw new Error("Production has no schema_migrations table. Apply the repository migrations before deploying.");

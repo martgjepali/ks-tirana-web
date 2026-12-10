@@ -3,7 +3,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { query } from "@/lib/db/pool";
 import { mergeSettings, type SiteSettings } from "@/lib/club";
-import type { Locale } from "./locale";
+import { pick, type Locale } from "./locale";
 
 /*
  * Club-wide content edited in /admin: settings, sponsors and magazine issues.
@@ -55,4 +55,114 @@ export const getMagazineIssues = cache(async (lang: Locale): Promise<MagazineIss
     pdfUrl: r.pdf_url,
     pages: r.pages,
   }));
+});
+
+// ------------------------------------------------------------ academy staff
+
+export type AcademyStaffMember = {
+  id: number;
+  fullName: string;
+  role: string | null;
+  bio: string | null;
+  photo: string | null;
+  discipline: { slug: string; name: string } | null;
+};
+
+/** Published Academy staff (admin → Akademia → Stafi i Akademisë). */
+export const getAcademyStaff = cache(async (lang: Locale, limit = 100): Promise<AcademyStaffMember[]> => {
+  await connection();
+  const rows = await query<Record<string, string | number | null>>(
+    `SELECT s.id, s.full_name, s.role_sq, s.role_en, s.bio_sq, s.bio_en, s.photo_url,
+            d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en
+     FROM academy_staff s LEFT JOIN disciplines d ON d.id = s.discipline_id AND d.is_published
+     WHERE s.is_published ORDER BY s.sort_order, s.full_name, s.id LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({
+    id: r.id as number,
+    fullName: r.full_name as string,
+    role: pick(r, "role", lang),
+    bio: pick(r, "bio", lang),
+    photo: (r.photo_url as string | null) || null,
+    discipline: r.d_slug ? { slug: r.d_slug as string, name: pick(r, "d_name", lang)! } : null,
+  }));
+});
+
+// ------------------------------------------------------------------ history
+
+export type HistoryKind = "milestone" | "trophy" | "record" | "legend" | "archive";
+export type HistoryEntry = {
+  id: number;
+  kind: HistoryKind;
+  year: string | null;
+  title: string;
+  body: string | null;
+  image: string | null;
+};
+
+/** Club history (admin → Historia e klubit), grouped by kind and in chronological order. */
+export const getHistory = cache(async (lang: Locale): Promise<Record<HistoryKind, HistoryEntry[]>> => {
+  await connection();
+  const groups: Record<HistoryKind, HistoryEntry[]> = { milestone: [], trophy: [], record: [], legend: [], archive: [] };
+  try {
+    const rows = await query<Record<string, string | number | null>>(
+      `SELECT id, kind, year_label, title_sq, title_en, body_sq, body_en, image_url FROM history_entries
+       WHERE is_published ORDER BY sort_year NULLS LAST, sort_order, id`,
+    );
+    for (const r of rows) {
+      const kind = r.kind as HistoryKind;
+      groups[kind].push({
+        id: r.id as number,
+        kind,
+        year: (r.year_label as string | null) || null,
+        title: pick(r, "title", lang)!,
+        body: pick(r, "body", lang),
+        image: (r.image_url as string | null) || null,
+      });
+    }
+  } catch {
+    // Not migrated yet: the page keeps its introductory sections.
+  }
+  return groups;
+});
+
+// ------------------------------------------------------- projects (international)
+
+export type Project = {
+  slug: string;
+  kind: "international" | "project";
+  title: string;
+  partner: string | null;
+  country: string | null;
+  period: string | null;
+  summary: string | null;
+  body: string | null;
+  image: string | null;
+  link: string | null;
+};
+
+/** Published international relations and projects (admin → Marrëdhëniet ndërkombëtare & projektet). */
+export const getProjects = cache(async (lang: Locale): Promise<Project[]> => {
+  await connection();
+  try {
+    const rows = await query<Record<string, string | number | null>>(
+      `SELECT slug, kind, title_sq, title_en, partner, country, period_sq, period_en, summary_sq, summary_en,
+              body_sq, body_en, image_url, link_url
+       FROM projects WHERE is_published ORDER BY sort_order, id`,
+    );
+    return rows.map((r) => ({
+      slug: r.slug as string,
+      kind: r.kind as Project["kind"],
+      title: pick(r, "title", lang)!,
+      partner: (r.partner as string | null) || null,
+      country: (r.country as string | null) || null,
+      period: pick(r, "period", lang),
+      summary: pick(r, "summary", lang),
+      body: pick(r, "body", lang),
+      image: (r.image_url as string | null) || null,
+      link: (r.link_url as string | null) || null,
+    }));
+  } catch {
+    return [];
+  }
 });

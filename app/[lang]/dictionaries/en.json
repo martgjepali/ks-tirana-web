@@ -64,7 +64,9 @@
       "calendar": "Calendar",
       "vs": "VS",
       "empty": "The next match will be announced soon.",
-      "lastResult": "Last result"
+      "lastResult": "Last result",
+      "upcoming": "Upcoming activities",
+      "results": "Latest results"
     },
     "sports": {
       "title": "Our sports",
@@ -313,6 +315,14 @@
       "fee": "Fee",
       "after": "After you apply",
       "afterBody": "The Academy staff will contact you about the next steps."
+    },
+    "staff": {
+      "eyebrow": "Academy",
+      "title": "Academy staff",
+      "body": "The coaches and staff who work every day with KS Tirana's children and young athletes.",
+      "empty": "The Academy staff will be introduced soon.",
+      "back": "Back to the Academy",
+      "apply": "Apply to the Academy"
     }
   },
   "calendar": {
@@ -496,6 +506,16 @@
       "disciplines": "Sports",
       "people": "Athletes and coaches",
       "photos": "Photos in the archive"
+    },
+    "sections": {
+      "timeline": "Timeline",
+      "timelineBody": "The club's key moments, since 1908.",
+      "trophies": "Trophies and titles",
+      "records": "Records",
+      "legends": "Legends",
+      "archive": "Photo archive",
+      "archiveBody": "Photographs from the club's archive, with their descriptions.",
+      "source": "Source: the club's archive and KS Tirana's previous website."
     }
   },
   "org": {
@@ -507,51 +527,60 @@
       ],
       "body": "A structure that supports the development of our sports, helps talent grow and strengthens the community."
     },
-    "label": "Illustrative structure",
-    "note": "This is a general, illustrative structure and does not necessarily represent the club's current structure.",
+    "label": "Organisational structure",
+    "note": "According to KS Tirana's official organisational chart.",
     "download": "Download PDF",
     "unit": "Unit {n}",
     "responsibilities": "Main responsibilities",
     "close": "Close",
     "root": {
-      "name": "Management",
-      "body": "Leads the club, approves its strategy and coordinates the work of every unit.",
+      "name": "Club Director",
+      "body": "Leads the club and coordinates the work of the sectors and of every sports discipline.",
       "items": [
-        "Club strategy and objectives",
-        "Approving the budget and structure",
-        "Institutional representation",
-        "Oversight of the units"
+        "Overall management of the club",
+        "Coordinating the sectors",
+        "Representing the club"
       ]
     },
     "units": [
       {
-        "name": "Sports development",
-        "body": "Responsible for coordinating and supporting the development of sporting activities, together with the club's other units.",
+        "name": "Administrative & Legal Sector",
+        "body": "Covers the club's administration and legal matters.",
         "items": [
-          "Supporting sports programmes",
-          "Coordinating with staff and the relevant units",
-          "Encouraging talent development",
-          "Tracking and evaluating progress"
+          "Club administration",
+          "Legal matters"
         ]
       },
       {
-        "name": "Academy",
-        "body": "Organises the youth programmes, age groups and Academy admissions.",
+        "name": "Finance Sector",
+        "body": "Manages the club's finances.",
         "items": [
-          "Programmes by age group",
-          "Admissions and communication with parents",
-          "Coordinating the Academy coaches",
-          "All-round development of young athletes"
+          "Club finances"
         ]
       },
       {
-        "name": "Administration & Communication",
-        "body": "Supports the club's day-to-day running, documents, media and partnerships.",
+        "name": "Support Sector",
+        "body": "Supports the club's teams and activities.",
         "items": [
-          "Documents and transparency",
-          "Communication with the media and the public",
-          "Partnerships and sponsorship",
-          "Facilities and logistics"
+          "Support for teams and activities"
+        ]
+      },
+      {
+        "name": "Coaches Sector",
+        "body": "Brings together the coaches of the club's sports disciplines.",
+        "items": [
+          "Basketball",
+          "Volleyball",
+          "Swimming",
+          "Judo",
+          "Weightlifting",
+          "Boxing",
+          "Wrestling",
+          "Taekwondo",
+          "Athletics",
+          "Cycling",
+          "Shooting",
+          "Chess"
         ]
       }
     ],
@@ -782,7 +811,18 @@
         "finished": "Finished",
         "postponed": "Postponed",
         "cancelled": "Cancelled"
-      }
+      },
+      "weekdays": [
+        "M",
+        "T",
+        "W",
+        "T",
+        "F",
+        "S",
+        "S"
+      ],
+      "dayEvents": "Activities on {day}",
+      "allSports": "All"
     },
     "academy": {
       "all": "All ages",
@@ -817,12 +857,27 @@
       "kit": "Media kit (PDF)",
       "logos": "Official logos",
       "guidelines": "Brand guidelines",
-      "archive": "Official photo archive"
+      "archive": "Official photo archive",
+      "logoTitle": "Official logo",
+      "logoCrest": "Crest (PNG, transparent background)",
+      "logoHorizontal": "Horizontal logo (PNG, transparent background)",
+      "contactTitle": "Media contact",
+      "contactBody": "For interviews, accreditation and photos, contact:",
+      "photosBody": "Photos from the club's disciplines. When publishing, credit “KS Tirana”."
     },
     "international": {
       "title": "International relations and projects",
       "description": "Updates on KS Tirana’s international partnerships and projects.",
-      "empty": "Updates on international projects will appear here."
+      "empty": "Updates on international projects will appear here.",
+      "relations": "International relations",
+      "projects": "Projects",
+      "network": "International network",
+      "news": "Announcements",
+      "partner": "Partner",
+      "country": "Country",
+      "period": "Period",
+      "visit": "Visit website",
+      "contact": "For international cooperation, contact us"
     },
     "partners": {
       "institutional": "Institutional support",

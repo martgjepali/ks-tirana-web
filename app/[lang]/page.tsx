@@ -9,7 +9,7 @@ import { NewsCard } from "@/components/NewsCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SponsorBand } from "@/components/SponsorBand";
 import { Jersey } from "@/components/Jersey";
-import { CLUB, getHeroPhoto, getNews, getNextAndLast, getShowcasePhotos } from "@/lib/data/site";
+import { calendarHref, CLUB, getHeroPhoto, getHomeFixtures, getNews, getShowcasePhotos, type Fixture } from "@/lib/data/site";
 import { getMagazineIssues } from "@/lib/data/club";
 import { HeroGallery } from "@/components/HeroGallery";
 import { JsonLd } from "@/components/JsonLd";
@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">) {
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, news, { next, last }, heroSets, academyPhoto, historyPhoto, [issue]] = await Promise.all([
+  const [dict, news, fixtures, heroSets, academyPhoto, historyPhoto, [issue]] = await Promise.all([
     getDictionary(lang),
     getNews(lang, 6),
-    getNextAndLast(lang),
+    getHomeFixtures(lang, 4),
     Promise.all(["volejboll-femra", "basketboll-meshkuj", "atletike"].map((discipline) =>
       getShowcasePhotos(lang, { discipline, orientation: "landscape", limit: 1 }))),
     getHeroPhoto(lang, "basketboll-meshkuj", 1),
@@ -40,6 +40,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const t = dict.audit;
   const heroPhotos = heroSets.flat();
   const label = (item: (typeof news)[number]) => item.discipline ?? dict.news.categories[item.category];
+  // Newest activity first in the card; the rest of the season below it. Everything comes from the calendar.
+  const [next, ...upcoming] = fixtures.upcoming;
+  const results = fixtures.results.slice(0, 3);
+  const title = (f: Fixture) => f.eventName ?? `${f.home} ${f.score ?? h.next.vs} ${f.away}`;
 
   return (
     <>
@@ -135,6 +139,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                       <span className="order-2 text-lg font-bold text-white/50">{h.next.vs}</span>
                     </div>
                     )}
+                    <Link href={calendarHref(lang, next)} className="mt-4 inline-flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-sky-300 hover:text-white">
+                      {h.next.calendar}
+                      <Icon name="arrowRight" className="h-3.5 w-3.5" />
+                    </Link>
                     {next.venue && (
                       <p className="mt-5 flex items-center justify-center gap-2 text-[0.6875rem] font-bold uppercase tracking-wider text-white/85">
                         <Icon name="pin" className="h-4 w-4 shrink-0" />
@@ -145,13 +153,37 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 ) : (
                   <p className="py-6 text-center text-sm leading-relaxed text-white/70">{h.next.empty}</p>
                 )}
-                {last && (
-                  <p className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-xs text-white/70">
-                    <span className="font-bold uppercase tracking-wider">{h.next.lastResult}</span>
-                    <span>
-                      {last.eventName ? [last.eventName, last.notes].filter(Boolean).join(" · ") : <>{last.home} <strong className="text-white">{last.score}</strong> {last.away}</>}
-                    </span>
-                  </p>
+                {upcoming.length > 0 && (
+                  <div className="mt-5 border-t border-white/15 pt-4">
+                    <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-white/85">{h.next.upcoming}</p>
+                    <ul className="mt-2 space-y-1">
+                      {upcoming.slice(0, 3).map((f) => (
+                        <li key={f.id}>
+                          <Link href={calendarHref(lang, f)} className="flex items-baseline justify-between gap-3 py-1 text-xs text-white/75 hover:text-white">
+                            <span className="min-w-0 truncate">{title(f)}</span>
+                            <time dateTime={f.startsAt} className="shrink-0 font-bold">{f.dayMonth}</time>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {results.length > 0 && (
+                  <div className="mt-4 border-t border-white/15 pt-4">
+                    <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-white/85">{h.next.results}</p>
+                    <ul className="mt-2 space-y-1">
+                      {results.map((f) => (
+                        <li key={f.id}>
+                          <Link href={calendarHref(lang, f)} className="flex items-baseline justify-between gap-3 py-1 text-xs text-white/75 hover:text-white">
+                            <span className="min-w-0 truncate">
+                              {f.eventName ? [f.eventName, f.notes].filter(Boolean).join(" · ") : <>{f.home} <strong className="text-white">{f.score}</strong> {f.away}</>}
+                            </span>
+                            <span className="shrink-0">{f.discipline.name}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             </Reveal>

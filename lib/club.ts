@@ -7,7 +7,7 @@
 export type SocialName = "facebook" | "instagram" | "linkedin" | "youtube";
 
 export type SiteSettings = {
-  contact: { venue: string; address: string; phone: string; email: string; academyEmail: string; pressEmail: string; partnershipEmail: string };
+  contact: { venue: string; address: string; phone: string; email: string; academyEmail: string; pressEmail: string; pressName: string; pressRole: string; pressPhone: string; partnershipEmail: string };
   socials: Record<SocialName, string>;
   tickets: { enabled: boolean; whatsapp: string; images: string[] };
   media: { logosUrl: string; guidelinesUrl: string; archiveUrl: string };
@@ -23,6 +23,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     email: "info@kstirana.al",
     academyEmail: "",
     pressEmail: "",
+    // Media contact person, shown in the Media Center (Cilësimet → Kontakti).
+    pressName: "",
+    pressRole: "",
+    pressPhone: "",
     partnershipEmail: "",
   },
   socials: {

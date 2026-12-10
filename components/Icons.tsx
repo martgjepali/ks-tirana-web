@@ -58,11 +58,56 @@ export type IconName =
   | "plus"
   | "filter"
   | "key"
+  | "karate"
+  | "judo"
+  | "taekwondo"
+  | "mma"
+  | "billiards"
+  | "pingpong"
   | "logout"
   | "trash"
   | "upload";
 
 const paths: Record<IconName, React.ReactNode> = {
+  /* Martial arts and other sports: one symbol per discipline, same 24px / 1.6 stroke line style. */
+  karate: (
+    <>
+      <path d="M3 9.5h18v3.5H3z" />
+      <path d="M10 8.5h4v5.5h-4zM10.5 14l-2.2 6M13.5 14l2.2 6" />
+    </>
+  ),
+  judo: (
+    <>
+      <path d="M8 4 4 7l2 3.5 2-1V20h8V9.5l2 1L20 7l-4-3" />
+      <path d="M8 4l4 7 4-7M8 15h8M12 15v2.5" />
+    </>
+  ),
+  taekwondo: (
+    <>
+      <circle cx="7" cy="4.5" r="1.8" />
+      <path d="M7.5 7.3 8.6 13M8.6 13 7 20.5M8.6 13 19.5 8.5M4.8 10.4l5.6-1.7" />
+    </>
+  ),
+  mma: (
+    <>
+      <path d="M8.5 3h7l5.5 5.5v7L15.5 21h-7L3 15.5v-7z" />
+      <path d="M10.3 7.5h3.4l2.8 2.8v3.4l-2.8 2.8h-3.4l-2.8-2.8v-3.4z" />
+    </>
+  ),
+  billiards: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="11" r="3.6" />
+      <path d="M12 9.2a.9.9 0 1 1 0 1.8.9.9 0 1 1 0-1.8zm0 1.8a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 1 1 0-2.2z" />
+    </>
+  ),
+  pingpong: (
+    <>
+      <circle cx="10" cy="10" r="6.2" />
+      <path d="m14.4 14.4 1.4 1.4M14.8 17.6l2.8-2.8 3.4 3.4-2.8 2.8z" />
+      <circle cx="19" cy="5.5" r="1.6" />
+    </>
+  ),
   home: <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   news: <path d="M4 5h16v14H4zM8 9h8M8 13h3m3 0h2m-8 3h3m3 0h2" />,
   external: <path d="M13 5h6v6M19 5l-8 8M19 14v5H5V5h5" />,
@@ -87,9 +132,8 @@ const paths: Record<IconName, React.ReactNode> = {
   ),
   hoop: (
     <>
-      <rect x="4" y="4" width="16" height="12" rx="1" />
-      <circle cx="12" cy="10" r="4.2" />
-      <path d="M4 20h16" />
+      <rect x="4" y="3" width="16" height="9" rx="1" />
+      <path d="M9.5 6h5v3h-5zM7.5 12h9M8.8 12l1.4 7M15.2 12l-1.4 7M12 12v7M10 16h4" />
     </>
   ),
   volley: (

@@ -46,3 +46,16 @@ export const FIXTURE_STATUSES = [
   { value: "postponed", label: "E shtyrë" },
   { value: "cancelled", label: "E anuluar" },
 ];
+
+export const HISTORY_KINDS = [
+  { value: "milestone", label: "Ngjarje në kronologji" },
+  { value: "trophy", label: "Trofe / tituj" },
+  { value: "record", label: "Rekord" },
+  { value: "legend", label: "Legjendë" },
+  { value: "archive", label: "Foto arkivore" },
+];
+
+export const PROJECT_KINDS = [
+  { value: "international", label: "Marrëdhënie ndërkombëtare" },
+  { value: "project", label: "Projekt" },
+];

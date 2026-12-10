@@ -89,8 +89,9 @@ export function OrgChart({
           </button>
           {/* Dotted connectors */}
           <div className="h-6 border-l border-dashed border-ink/40" />
-          <div className="w-[calc(100%-12rem)] border-t border-dashed border-ink/40" />
-          <ul className="grid w-full grid-cols-3 gap-8">
+          {/* The horizontal connector spans from the first to the last unit's centre, for any number of units. */}
+          <div className="border-t border-dashed border-ink/40" style={{ width: `calc(100% - 100% / ${units.length})` }} />
+          <ul className="grid w-full gap-8" style={{ gridTemplateColumns: `repeat(${units.length}, minmax(0, 1fr))` }}>
             {units.map((u, i) => (
               <li key={u.name} className="flex flex-col items-center">
                 <div className="h-6 border-l border-dashed border-ink/40" />

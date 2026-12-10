@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
+import Image from "next/image";
 import { getHeroPhoto, getShowcasePhotos } from "@/lib/data/site";
+import { getHistory } from "@/lib/data/club";
 import { MediaImage } from "@/components/MediaImage";
 import { HistoryTimeline } from "@/components/HistoryTimeline";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { pageMetadata } from "@/lib/seo";
+import { Icon } from "@/components/Icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/klubi">): Promise<Metadata> {
   const { lang } = await params;
@@ -21,13 +24,18 @@ const CARD_FROM = ["basketboll-meshkuj", "mundje-e-lire", "atletike"];
 export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, hero, quotePhoto, ...cardSets] = await Promise.all([
+  const [dict, history, hero, quotePhoto, ...cardSets] = await Promise.all([
     getDictionary(lang),
+    getHistory(lang),
     getHeroPhoto(lang, "volejboll-meshkuj"),
     getHeroPhoto(lang, "volejboll-femra", 2),
     ...CARD_FROM.map((d) => getShowcasePhotos(lang, { discipline: d, orientation: "portrait", limit: 1 })),
   ]);
   const h = dict.history;
+  const hs = h.sections;
+  // The three cards jump to their detailed list further down (when the club has added entries).
+  const CARD_TARGETS = ["legjendat", "trofete", "rekordet"] as const;
+  const cardCounts = [history.legend.length, history.trophy.length, history.record.length];
 
   return (
     <>
@@ -61,7 +69,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
         {h.cards.map((card, i) => {
           const photo = cardSets[i][0];
           return (
-            <div key={card.title} className="relative flex min-h-[260px] overflow-hidden text-white lg:min-h-[300px]">
+            <a key={card.title} href={cardCounts[i] > 0 ? `#${CARD_TARGETS[i]}` : undefined} className="group relative flex min-h-[260px] overflow-hidden text-white lg:min-h-[300px]">
               {photo && (
                 <div className="absolute inset-y-0 right-0 w-3/4">
                   <MediaImage photo={photo} alt="" sizes="(min-width: 768px) 25vw, 75vw" fill position="center 25%" className="archive" />
@@ -72,11 +80,103 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
                 <span className="rule" />
                 <h2 className="display condensed mt-4 text-4xl">{card.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/85">{card.body}</p>
+                {cardCounts[i] > 0 && <Icon name="arrowRight" className="mt-4 h-5 w-5 transition group-hover:translate-x-1" />}
               </div>
-            </div>
+            </a>
           );
         })}
       </section>
+
+      {/* Timeline (admin → Historia e klubit) */}
+      {history.milestone.length > 0 && (
+        <section id="kronologjia" className="scroll-mt-28 bg-paper py-14 lg:py-16">
+          <div className="wrap wrap-medium">
+            <h2 className="section-label">{hs.timeline}</h2>
+            <p className="mt-3 text-ink/70">{hs.timelineBody}</p>
+            <ol className="mt-6 divide-y divide-line border-y border-line">
+              {history.milestone.map((e) => (
+                <li key={e.id} className="grid gap-2 py-5 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                  <p className="font-display text-lg font-extrabold text-blue-600">{e.year}</p>
+                  <div className="min-w-0">
+                    <h3 className="font-extrabold text-strong">{e.title}</h3>
+                    {e.body && <p className="mt-1 whitespace-pre-line leading-relaxed text-ink/75">{e.body}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* Trophies and records */}
+      {(history.trophy.length > 0 || history.record.length > 0) && (
+        <section className="bg-surface py-14 lg:py-16">
+          <div className="wrap grid grid-cols-1 gap-12 lg:grid-cols-2">
+            {([["trofete", hs.trophies, history.trophy], ["rekordet", hs.records, history.record]] as const).map(([id, title, entries]) =>
+              entries.length > 0 && (
+                <div key={id} id={id} className="scroll-mt-28">
+                  <h2 className="section-label">{title}</h2>
+                  <ul className="mt-6 space-y-4">
+                    {entries.map((e) => (
+                      <li key={e.id} className="border-l-4 border-blue-500 bg-paper p-5">
+                        {e.year && <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{e.year}</p>}
+                        <h3 className="font-display mt-1 text-lg font-extrabold text-strong">{e.title}</h3>
+                        {e.body && <p className="mt-2 text-sm leading-relaxed text-ink/75">{e.body}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Legends */}
+      {history.legend.length > 0 && (
+        <section id="legjendat" className="scroll-mt-28 bg-paper py-14 lg:py-16">
+          <div className="wrap">
+            <h2 className="section-label">{hs.legends}</h2>
+            <StaggerGroup className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {history.legend.map((e) => (
+                <StaggerItem key={e.id}>
+                  <div className="h-full border-l-4 border-blue-500 bg-surface p-6">
+                    {e.year && <p className="text-xs font-bold uppercase tracking-wider text-ink/60">{e.year}</p>}
+                    <h3 className="font-display mt-1 text-lg font-extrabold text-strong">{e.title}</h3>
+                    {e.body && <p className="mt-2 text-sm leading-relaxed text-ink/70">{e.body}</p>}
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          </div>
+        </section>
+      )}
+
+      {/* Archive photos with their descriptions */}
+      {history.archive.some((e) => e.image) && (
+        <section id="arkivi" className="scroll-mt-28 bg-surface py-14 lg:py-16">
+          <div className="wrap">
+            <h2 className="section-label">{hs.archive}</h2>
+            <p className="mt-3 text-ink/70">{hs.archiveBody}</p>
+            <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {history.archive.filter((e) => e.image).map((e) => (
+                <li key={e.id}>
+                  <figure>
+                    <div className="relative aspect-[4/3] overflow-hidden bg-navy-900">
+                      <Image src={e.image!} alt={e.title} fill unoptimized sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="archive object-cover" />
+                    </div>
+                    <figcaption className="mt-3">
+                      {e.year && <span className="text-xs font-bold uppercase tracking-wider text-blue-600">{e.year}</span>}
+                      <span className="block font-bold text-strong">{e.title}</span>
+                      {e.body && <span className="mt-1 block text-sm leading-relaxed text-ink/70">{e.body}</span>}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Quote */}
       <section className="grid grid-cols-1 bg-surface lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -112,6 +212,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
             ))}
           </StaggerGroup>
         </div>
+        {history.milestone.length > 0 && <p className="wrap mt-10 text-xs text-ink/55">{hs.source}</p>}
       </section>
 
     </>

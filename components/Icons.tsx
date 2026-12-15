@@ -49,6 +49,7 @@ export type IconName =
   | "chess"
   | "target"
   | "tennis"
+  | "megaphone"
   | "ticket"
   | "whatsapp"
   | "book"
@@ -341,6 +342,13 @@ const paths: Record<IconName, React.ReactNode> = {
       <ellipse cx="9.5" cy="9.5" rx="5.5" ry="6.5" transform="rotate(-45 9.5 9.5)" />
       <path d="M13.5 13.5 20 20M7 7l5 5M12 7l-5 5" />
       <circle cx="18.5" cy="6" r="1.8" />
+    </>
+  ),
+  megaphone: (
+    <>
+      <path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z" />
+      <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M19 6a8.5 8.5 0 0 1 0 12" />
     </>
   ),
   ticket: (

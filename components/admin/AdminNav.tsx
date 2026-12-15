@@ -24,6 +24,13 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: IconN
     ],
   },
   {
+    title: "Faqja kryesore",
+    items: [
+      { href: "/admin/slideshow", label: "Slideshow", icon: "camera" },
+      { href: "/admin/popup", label: "Pop-up promocional", short: "Pop-up", icon: "megaphone" },
+    ],
+  },
+  {
     title: "Akademia",
     items: [
       { href: "/admin/tekstet/academy", label: "Faqja e Akademisë", short: "Faqja", icon: "home" },
@@ -36,6 +43,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: IconN
     items: [
       { href: "/admin/aplikimet", label: "Aplikimet në Akademi", short: "Aplikimet", icon: "check" },
       { href: "/admin/mesazhet", label: "Mesazhet", icon: "mail" },
+      { href: "/admin/rezervimet", label: "Rezervimet e biletave", short: "Rezervimet", icon: "ticket" },
     ],
   },
   {
@@ -96,7 +104,7 @@ export function AdminNav({ badges, staff, signOut, isAdministrator }: { badges: 
   const allHrefs = GROUPS.flatMap((g) => g.items.map((i) => i.href));
   const active = (href: string) =>
     matches(href) && !allHrefs.some((other) => other !== href && other.startsWith(`${href}/`) && matches(other));
-  const allowed = (href: string) => isAdministrator || !["/admin/aplikimet", "/admin/mesazhet", "/admin/perdoruesit"].includes(href);
+  const allowed = (href: string) => isAdministrator || !["/admin/aplikimet", "/admin/mesazhet", "/admin/rezervimet", "/admin/perdoruesit"].includes(href);
   const groups = GROUPS.map((group) => ({ ...group, items: group.items.filter(({ href }) => allowed(href)) })).filter(({ items }) => items.length > 0);
   const tabs = TABS.filter(({ href }) => allowed(href));
   const moreActive = !tabs.some(({ href }) => active(href));

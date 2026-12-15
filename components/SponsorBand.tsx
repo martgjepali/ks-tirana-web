@@ -27,10 +27,10 @@ export async function SponsorBand({
   const logos = (copy: number) =>
     PARTNERS.map((p) => {
       const logo = (
-        <Image unoptimized={!p.logo.startsWith("/images/")} sizes="144px" src={p.logo} alt={copy === 0 ? p.name : ""} width={144} height={56} className="h-14 w-36 object-contain" />
+        <Image unoptimized={!p.logo.startsWith("/images/")} sizes="160px" src={p.logo} alt={copy === 0 ? p.name : ""} width={160} height={64} className="h-14 w-40 object-contain sm:h-16" />
       );
       return (
-        <li key={`${copy}-${p.id}`} className="flex h-[4.75rem] w-48 shrink-0 items-center justify-center bg-white px-5" aria-hidden={copy > 0}>
+        <li key={`${copy}-${p.id}`} className="flex h-24 w-52 shrink-0 items-center justify-center px-6 sm:w-60" aria-hidden={copy > 0}>
           {p.website ? (
             <a href={p.website} target="_blank" rel="noreferrer" tabIndex={copy > 0 ? -1 : undefined} title={p.name}>
               {logo}
@@ -48,12 +48,12 @@ export async function SponsorBand({
         <div className="grid grid-cols-1 items-center gap-5 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
           {main ? (
           <div className="flex items-center gap-5">
-            <div className="flex h-20 w-28 shrink-0 items-center justify-center bg-white px-2 sm:h-24 sm:w-40 sm:px-4">
+            <div className="flex h-24 w-32 shrink-0 items-center justify-center bg-white px-3 shadow-[var(--shadow-card)] sm:h-28 sm:w-44 sm:px-4">
               <Image unoptimized={!main.logo.startsWith("/images/")} sizes="(min-width: 640px) 128px, 96px" src={main.logo} alt={main.name} width={200} height={112} className="h-auto max-h-20 w-full object-contain" />
             </div>
             <div>
               {eyebrow && <p className="text-xs font-bold uppercase tracking-wide text-blue-500">{eyebrow}</p>}
-              <p className="text-2xl font-extrabold text-strong">{main.name}</p>
+              <p className="font-display text-3xl font-extrabold uppercase text-strong lg:text-4xl">{main.name}</p>
               {body && <p className="mt-1 text-sm text-ink/70">{body}</p>}
             </div>
           </div>
@@ -62,10 +62,11 @@ export async function SponsorBand({
           )}
 
           {PARTNERS.length > 0 && (
-            <div className="bg-navy-900 p-2.5">
+            <div className="bg-white">
+              {/* Logos fade in and out at the edges instead of being cut. */}
               <div
-                className="marquee overflow-x-auto bg-white [scrollbar-width:none] motion-safe:overflow-hidden"
-                style={{ "--marquee-duration": `${PARTNERS.length * 4.5}s` } as React.CSSProperties}
+                className="marquee overflow-x-auto [mask-image:linear-gradient(90deg,transparent,#000_9%,#000_91%,transparent)] [scrollbar-width:none] motion-safe:overflow-hidden"
+                style={{ "--marquee-duration": `${PARTNERS.length * 5}s` } as React.CSSProperties}
               >
                 <ul className="marquee-track flex w-max" aria-label={label}>
                   {logos(0)}

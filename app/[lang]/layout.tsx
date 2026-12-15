@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Inter } from "next/font/google";
+import { Big_Shoulders, Caveat, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Header } from "@/components/Header";
@@ -17,6 +17,13 @@ const caveat = Caveat({
   subsets: ["latin", "latin-ext"],
   preload: false,
   weight: ["600"],
+});
+
+// Condensed sports face for headings, menu and buttons.
+const shoulders = Big_Shoulders({
+  variable: "--font-shoulders",
+  subsets: ["latin", "latin-ext"],
+  axes: ["opsz"],
 });
 
 const inter = Inter({
@@ -63,12 +70,12 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       // The inline script below sets data-theme before React hydrates.
       suppressHydrationWarning
-      className={`${caveat.variable} ${inter.variable} antialiased`}
+      className={`${caveat.variable} ${shoulders.variable} ${inter.variable} antialiased`}
     >
       <head>
         <InlineScript html={THEME_SCRIPT} />
       </head>
-      <body className="flex min-h-screen flex-col bg-paper text-ink">
+      <body className="site flex min-h-screen flex-col bg-paper text-ink">
         <Header lang={lang} dict={{ header: dict.header, nav: dict.nav, audit: { nav: dict.audit.nav } }} />
         {/* Route changes fade the page content; the header is anchored (see globals.css). */}
         <ViewTransition update="page" enter="page" exit="page" default="none">

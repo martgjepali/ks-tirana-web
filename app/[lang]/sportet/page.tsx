@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
 import { getDisciplines } from "@/lib/data/sports";
-import Image from "next/image";
 import { getHeroPhoto } from "@/lib/data/site";
 import { getSiteSettings } from "@/lib/data/club";
 import { sportIcon } from "@/lib/sport-icons";
@@ -36,24 +35,29 @@ export default async function SportsPage({ params, searchParams }: PageProps<"/[
   const visible = group ? disciplines.filter((d) => group.slugs.includes(d.slug)) : disciplines;
   return (
     <>
-      <section className="bg-navy-900 text-white">
+      {customHero ? (
+        // The club's panoramic multisport image (admin → Cilësimet): shown whole, at its own proportions, never cropped.
+        <section className="stripes bg-navy-900 text-white">
+          <Reveal className="wrap py-10 lg:py-14">
+            <h1 className="display text-5xl [overflow-wrap:anywhere] sm:text-7xl lg:text-[6rem]">{dict.sports.hero.title}</h1>
+          </Reveal>
+          {/* eslint-disable-next-line @next/next/no-img-element -- uploaded in admin at full quality; natural size keeps the composition */}
+          <img src={customHero} alt="" fetchPriority="high" className="block h-auto max-h-[70vh] w-full object-contain" />
+        </section>
+      ) : (
+      <section className="stripes bg-navy-900 text-white">
         <div className="grid grid-cols-1 items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <Reveal className="px-6 py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+6rem))]">
-            <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl lg:text-[5.5rem]">{dict.sports.hero.title}</h1>
+            <h1 className="display text-5xl [overflow-wrap:anywhere] sm:text-7xl lg:text-[6rem]">{dict.sports.hero.title}</h1>
           </Reveal>
-          {(customHero || hero) && (
+          {hero && (
             <div className="px-4 pb-4 lg:py-3 lg:pl-0 lg:pr-[max(1rem,calc((100vw-1360px)/2+1rem))]">
-              {customHero ? (
-                <div className="relative aspect-[16/7] overflow-hidden lg:aspect-[16/5]">
-                  <Image src={customHero} alt="" fill unoptimized priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-                </div>
-              ) : (
-                <MediaImage photo={hero!} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="aspect-[16/7] lg:aspect-[16/5]" position="center 20%" />
-              )}
+              <MediaImage photo={hero} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="aspect-[16/7] lg:aspect-[16/5]" position="center 20%" />
             </div>
           )}
         </div>
       </section>
+      )}
 
       <section className="bg-paper py-8 lg:py-10">
         <div className="wrap">

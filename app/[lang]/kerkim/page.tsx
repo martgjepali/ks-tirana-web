@@ -27,7 +27,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
 
   return (
     <>
-      <section className="bg-navy-900 text-white">
+      <section className="stripes bg-navy-900 text-white">
         <div className="wrap py-12 lg:py-16">
           <h1 className="display text-5xl lg:text-7xl">{s.title}</h1>
           <p className="mt-3 text-white/80">{s.subtitle}</p>

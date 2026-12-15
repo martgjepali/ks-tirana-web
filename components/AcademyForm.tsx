@@ -89,7 +89,7 @@ export function AcademyForm({
           {dict.audit.academy.guardian}
         </label>
       </div>
-      <button type="submit" disabled={pending} className="btn btn-primary mt-5 !justify-start !text-base !normal-case !tracking-normal">
+      <button type="submit" disabled={pending} className="btn btn-primary mt-5">
         {pending ? f.submitting : f.submit}
       </button>
       <p className="mt-4 text-xs text-ink/60">{f.required}</p>

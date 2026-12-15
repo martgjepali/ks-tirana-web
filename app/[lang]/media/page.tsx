@@ -37,7 +37,7 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
   const pressPhone = c.pressPhone || c.phone;
   return (
     <>
-      <section className="bg-navy-900 text-white"><div className="wrap py-12 lg:py-16">
+      <section className="stripes bg-navy-900 text-white"><div className="wrap py-12 lg:py-16">
         <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl">{t.title}</h1>
         <p className="mt-4 max-w-xl text-white/90">{t.description}</p>
       </div></section>

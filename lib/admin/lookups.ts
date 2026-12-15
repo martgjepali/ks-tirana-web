@@ -59,3 +59,27 @@ export const PROJECT_KINDS = [
   { value: "international", label: "Marrëdhënie ndërkombëtare" },
   { value: "project", label: "Projekt" },
 ];
+
+export const ENTRY_KINDS = [
+  { value: "free", label: "Hyrje e lirë" },
+  { value: "paid", label: "Me biletë" },
+];
+
+export const BOOKING_STATUSES = [
+  { value: "confirmed", label: "E konfirmuar" },
+  { value: "used", label: "E përdorur" },
+  { value: "cancelled", label: "E anuluar" },
+];
+
+/** Activities a pop-up can be linked to: upcoming first, then the latest past ones. */
+export async function fixtureOptions(current?: number | null) {
+  const rows = await query<{ id: number; label: string }>(
+    `SELECT f.id, concat(to_char(f.starts_at AT TIME ZONE 'Europe/Tirane', 'DD.MM.YYYY HH24:MI'), ' · ', d.name_sq, ' · ',
+              coalesce(f.event_name, CASE WHEN f.is_home THEN 'KS Tirana – ' || f.opponent ELSE f.opponent || ' – KS Tirana' END)) AS label
+     FROM fixtures f JOIN disciplines d ON d.id = f.discipline_id
+     WHERE f.starts_at > now() - interval '1 day' OR f.id = $1
+     ORDER BY f.starts_at LIMIT 300`,
+    [current ?? null],
+  );
+  return rows.map((r) => ({ value: r.id, label: r.label }));
+}

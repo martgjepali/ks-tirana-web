@@ -906,5 +906,64 @@
       "allDisciplines": "Të gjitha disiplinat",
       "press": "Njoftime të klubit"
     }
+  },
+  "events": {
+    "slideshow": {
+      "name": "Momentet e KS Tiranës",
+      "pause": "Ndalo kalimin automatik",
+      "play": "Rifillo kalimin automatik"
+    },
+    "tickets": {
+      "free": "Hyrje e lirë",
+      "book": "Rezervo biletën",
+      "buy": "Bileta online",
+      "soldOut": "Biletat u rezervuan",
+      "left": "{n} bileta të lira",
+      "entry": "Hyrja"
+    },
+    "calendar": {
+      "intro": "Ndeshjet dhe aktivitetet që zhvillohen në ambientet e KS Tiranës ose që klubi i pret dhe i organizon.",
+      "discipline": "Disiplina",
+      "date": "Data",
+      "allDates": "Të gjitha datat",
+      "apply": "Shfaq",
+      "upcoming": "Aktivitetet e ardhshme",
+      "results": "Rezultatet e fundit",
+      "none": "Nuk ka aktivitete të ardhshme për këtë përzgjedhje.",
+      "addCalendar": "Shto në kalendar",
+      "details": "Detajet",
+      "competition": "Gara"
+    },
+    "booking": {
+      "title": "Rezervo biletën",
+      "back": "Kthehu te kalendari",
+      "name": "Emri dhe mbiemri",
+      "email": "Email",
+      "phone": "Telefoni",
+      "quantity": "Numri i biletave",
+      "privacy": "Pranoj që KS Tirana të përdorë këto të dhëna vetëm për këtë rezervim.",
+      "privacyLink": "Privatësia",
+      "submit": "Konfirmo rezervimin",
+      "sending": "Duke rezervuar…",
+      "doneTitle": "Rezervimi u konfirmua",
+      "doneBody": "Kodi juaj i rezervimit për {n} bileta është:",
+      "doneNote": "Tregojeni këtë kod në hyrje. Nëse keni dhënë email, konfirmimi do t'ju vijë edhe atje.",
+      "closed": "Rezervimi për këtë aktivitet nuk është i hapur.",
+      "soldOut": "Biletat për këtë aktivitet u rezervuan të gjitha.",
+      "errors": {
+        "invalid": "Kontrolloni fushat dhe pranoni kushtet e privatësisë.",
+        "limit": "Keni bërë shumë rezervime. Provoni përsëri pas një ore.",
+        "server": "Rezervimi nuk u ruajt. Provoni përsëri.",
+        "closed": "Rezervimi për këtë aktivitet sapo u mbyll.",
+        "soldout": "Nuk ka mjaftueshëm bileta të lira.",
+        "toomany": "Mund të rezervoni deri në {n} bileta njëherësh."
+      },
+      "remainingNow": "Bileta të lira tani: {n}",
+      "max": "Deri në {n} bileta për rezervim."
+    },
+    "popup": {
+      "close": "Mbyll",
+      "label": "Njoftim"
+    }
   }
 }

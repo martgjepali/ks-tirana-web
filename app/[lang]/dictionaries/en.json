@@ -906,5 +906,64 @@
       "allDisciplines": "All disciplines",
       "press": "Club announcements"
     }
+  },
+  "events": {
+    "slideshow": {
+      "name": "KS Tirana highlights",
+      "pause": "Pause the slideshow",
+      "play": "Resume the slideshow"
+    },
+    "tickets": {
+      "free": "Free Entry",
+      "book": "Book Tickets",
+      "buy": "Tickets online",
+      "soldOut": "Sold out",
+      "left": "{n} tickets left",
+      "entry": "Entry"
+    },
+    "calendar": {
+      "intro": "Matches and events held at KS Tirana's venues, or hosted and organised by the club.",
+      "discipline": "Discipline",
+      "date": "Date",
+      "allDates": "All dates",
+      "apply": "Show",
+      "upcoming": "Upcoming events",
+      "results": "Latest results",
+      "none": "There are no upcoming events for this selection.",
+      "addCalendar": "Add to calendar",
+      "details": "Details",
+      "competition": "Competition"
+    },
+    "booking": {
+      "title": "Book tickets",
+      "back": "Back to the calendar",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "quantity": "Number of tickets",
+      "privacy": "I agree that KS Tirana uses these details only for this booking.",
+      "privacyLink": "Privacy",
+      "submit": "Confirm booking",
+      "sending": "Booking…",
+      "doneTitle": "Booking confirmed",
+      "doneBody": "Your booking code for {n} tickets is:",
+      "doneNote": "Show this code at the entrance. A confirmation is also sent to your email.",
+      "closed": "Booking is not open for this event.",
+      "soldOut": "All tickets for this event have been booked.",
+      "errors": {
+        "invalid": "Please check the fields and accept the privacy terms.",
+        "limit": "Too many bookings. Please try again in an hour.",
+        "server": "The booking was not saved. Please try again.",
+        "closed": "Booking for this event has just closed.",
+        "soldout": "There are not enough tickets left.",
+        "toomany": "You can book up to {n} tickets at once."
+      },
+      "remainingNow": "Tickets left now: {n}",
+      "max": "Up to {n} tickets per booking."
+    },
+    "popup": {
+      "close": "Close",
+      "label": "Announcement"
+    }
   }
 }

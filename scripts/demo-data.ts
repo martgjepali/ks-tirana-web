@@ -57,17 +57,19 @@ async function seed(client: PoolClient) {
   // News are real now (npm run import:news brings the club's previous articles): no test news.
 
   // -------------------------------------------------------------- fixtures
-  type Row = { d: string; days: number; time: string; opponent?: string; home?: boolean; event?: string; status?: string; score?: [number, number]; competition?: string; notes?: [string, string] };
+  type Row = { d: string; days: number; time: string; opponent?: string; home?: boolean; event?: string; status?: string; score?: [number, number]; competition?: string; notes?: [string, string];
+    /** Entry and ticket booking (calendar cards): free entry, a price text, or online booking with a capacity. */
+    entry?: "free" | "paid"; entryInfo?: [string, string]; tickets?: number };
   const fixtures: Row[] = [
     // upcoming matches and competitions
-    { d: "basketboll-meshkuj", days: 2, time: "18:00", opponent: "Ekipi Test A", home: true, competition: "Superliga (test)" },
+    { d: "basketboll-meshkuj", days: 2, time: "18:00", opponent: "Ekipi Test A", home: true, competition: "Superliga (test)", entry: "paid", entryInfo: ["Bileta 300 lekë (test)", "Tickets 300 ALL (test)"], tickets: 200 },
     { d: "volejboll-femra", days: 4, time: "17:00", opponent: "Ekipi Test B", home: false, competition: "Kampionati (test)" },
-    { d: "atletike", days: 6, time: "10:00", event: "Garë testimi në atletikë", competition: "Kampionati kombëtar (test)" },
-    { d: "not", days: 9, time: "09:30", event: "Mitingu i notit (test)" },
-    { d: "xhudo", days: 13, time: "11:00", event: "Turne testimi në xhudo" },
-    { d: "basketboll-femra", days: 16, time: "19:00", opponent: "Ekipi Test C", home: true, competition: "Superliga (test)" },
-    { d: "mundje-e-lire", days: 21, time: "12:00", event: "Kampionati i mundjes (test)" },
-    { d: "volejboll-meshkuj", days: 27, time: "18:30", opponent: "Ekipi Test D", home: true, competition: "Kampionati (test)" },
+    { d: "atletike", days: 6, time: "10:00", event: "Garë testimi në atletikë", competition: "Kampionati kombëtar (test)", entry: "free" },
+    { d: "not", days: 9, time: "09:30", event: "Mitingu i notit (test)", entry: "free" },
+    { d: "xhudo", days: 13, time: "11:00", event: "Turne testimi në xhudo", entry: "free" },
+    { d: "basketboll-femra", days: 16, time: "19:00", opponent: "Ekipi Test C", home: true, competition: "Superliga (test)", entry: "paid", entryInfo: ["Bileta në arkë, 200 lekë (test)", "Tickets at the gate, 200 ALL (test)"] },
+    { d: "mundje-e-lire", days: 21, time: "12:00", event: "Kampionati i mundjes (test)", entry: "free" },
+    { d: "volejboll-meshkuj", days: 27, time: "18:30", opponent: "Ekipi Test D", home: true, competition: "Kampionati (test)", entry: "paid", entryInfo: ["Bileta 200 lekë (test)", "Tickets 200 ALL (test)"], tickets: 150 },
     // results
     { d: "basketboll-meshkuj", days: -1, time: "18:00", opponent: "Ekipi Test E", home: true, status: "finished", score: [84, 77], competition: "Superliga (test)" },
     { d: "volejboll-femra", days: -4, time: "17:00", opponent: "Ekipi Test F", home: false, status: "finished", score: [3, 1], competition: "Kampionati (test)" },
@@ -78,10 +80,12 @@ async function seed(client: PoolClient) {
   ];
   for (const f of fixtures) {
     await client.query(
-      `INSERT INTO fixtures (discipline_id, opponent, event_name, is_home, starts_at, venue, competition, score_for, score_against, status, notes_sq, notes_en, is_demo)
-       VALUES ($1, $2, $3, $4, $5::timestamp AT TIME ZONE 'Europe/Tirane', $6, $7, $8, $9, $10::fixture_status, $11, $12, true)`,
+      `INSERT INTO fixtures (discipline_id, opponent, event_name, is_home, starts_at, venue, competition, score_for, score_against, status, notes_sq, notes_en,
+                             entry, entry_info_sq, entry_info_en, tickets_enabled, ticket_capacity, is_demo)
+       VALUES ($1, $2, $3, $4, $5::timestamp AT TIME ZONE 'Europe/Tirane', $6, $7, $8, $9, $10::fixture_status, $11, $12, $13::fixture_entry, $14, $15, $16, $17, true)`,
       [await disciplineId(client, f.d), f.opponent ?? null, f.event ?? null, f.home ?? true, at(f.days, f.time), VENUE, f.competition ?? null,
-        f.score?.[0] ?? null, f.score?.[1] ?? null, f.status ?? "scheduled", f.notes?.[0] ?? null, f.notes?.[1] ?? null],
+        f.score?.[0] ?? null, f.score?.[1] ?? null, f.status ?? "scheduled", f.notes?.[0] ?? null, f.notes?.[1] ?? null,
+        f.entry ?? null, f.entryInfo?.[0] ?? null, f.entryInfo?.[1] ?? null, Boolean(f.tickets), f.tickets ?? null],
     );
   }
 

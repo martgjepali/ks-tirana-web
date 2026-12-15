@@ -21,11 +21,12 @@
   /* Semantic tokens that flip in dark mode */
   --color-card: #ffffff;
   --color-strong: #021f48; /* headings/links on page background */
-  --color-header: #eef3fa;
+  --color-header: #ffffff;
   --shadow-card: 0 16px 32px -20px rgba(2, 31, 72, 0.35);
   color-scheme: light;
 
-  --font-display: var(--font-inter);
+  /* Condensed sports face for headings, menu and buttons (client's final design references). */
+  --font-display: var(--font-shoulders), var(--font-inter);
   --font-body: var(--font-inter);
   --font-script: var(--font-caveat);
 }
@@ -81,6 +82,18 @@ body {
   font-family: var(--font-display);
 }
 
+/* Public site headings use the condensed sports face, uppercase like the design
+   references. In the base layer, so utilities (normal-case, font-sans) still win. */
+@layer base {
+  .site :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 1.02;
+  }
+}
+
 /* In the components layer so utilities (normal-case, sizes) can override it. */
 @layer components {
   /* Big bold headings as in the final design ("NE JEMI TIRONA", "DISIPLINAT"); add normal-case for "Volejboll femra". */
@@ -88,9 +101,32 @@ body {
     font-family: var(--font-display);
     font-weight: 800;
     text-transform: uppercase;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    line-height: 0.95;
+    letter-spacing: 0;
   }
+}
+
+/* Club identity: vertical stripes in blue tones over navy or royal-blue surfaces
+   (top bar, hero box, footer, match card). Transparent bands, so the surface colour shows through. */
+.stripes {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0 7%,
+    rgba(255, 255, 255, 0.045) 7% 15%,
+    transparent 15% 19%,
+    rgba(255, 255, 255, 0.07) 19% 24%,
+    rgba(0, 0, 0, 0.08) 24% 33%,
+    transparent 33% 41%,
+    rgba(255, 255, 255, 0.05) 41% 50%,
+    transparent 50% 57%,
+    rgba(0, 0, 0, 0.07) 57% 63%,
+    rgba(255, 255, 255, 0.06) 63% 71%,
+    transparent 71% 79%,
+    rgba(255, 255, 255, 0.04) 79% 86%,
+    rgba(0, 0, 0, 0.06) 86% 93%,
+    transparent 93%
+  );
+  background-size: 640px 100%;
 }
 
 /* Condensed variant for card titles ("BASKETBOLL", "LEGJENDAT"). */
@@ -107,20 +143,45 @@ body {
 
 /* Small letter-spaced labels above headings ("MË SHUMË SE NJË KLUB"). */
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-}
-
-/* Section titles in content rows ("LAJMET E FUNDIT", "SPORTET TANË"). */
-.section-label {
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
+}
+
+/* Section titles in content rows ("III LAJMET E FUNDIT", "III NDESHJA E RADHËS"):
+   condensed, with the club's three small vertical bars in front. */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
   color: var(--color-strong);
+}
+
+.section-label::before {
+  content: "";
+  flex: none;
+  width: 0.62em;
+  height: 0.78em;
+  background: linear-gradient(
+    90deg,
+    var(--color-blue-500) 0 22%,
+    transparent 22% 39%,
+    var(--color-blue-500) 39% 61%,
+    transparent 61% 78%,
+    var(--color-blue-500) 78%
+  );
+}
+
+:root[data-theme="dark"] .section-label::before {
+  background: linear-gradient(90deg, var(--color-blue-400) 0 22%, transparent 22% 39%, var(--color-blue-400) 39% 61%, transparent 61% 78%, var(--color-blue-400) 78%);
 }
 
 /* "TË GJITHA LAJMET →" style links. */
@@ -128,11 +189,17 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   color: var(--color-blue-500);
+}
+
+:root[data-theme="dark"] .link-arrow {
+  color: var(--color-sky-300);
 }
 
 .link-arrow svg {
@@ -192,6 +259,18 @@ body {
     box-shadow 0.15s ease,
     border-color 0.15s ease;
   will-change: transform;
+}
+
+/* Public site: unified square buttons in the condensed face (design references).
+   The admin panel keeps its own compact buttons. */
+.site .btn {
+  border-radius: 0;
+  padding: 0.8rem 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
 }
 
 .btn:active {
@@ -262,6 +341,19 @@ body {
   background: transparent;
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+/* Outlined white button on blue (hero "SEE THE CALENDAR"). */
+.btn-outline-light {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+.btn-outline-light:hover {
+  background: #fff;
+  color: var(--color-blue-500);
+  transform: translateY(-1px);
 }
 
 .btn-ghost-light:hover {
@@ -460,7 +552,8 @@ body {
     animation-play-state: paused;
   }
 
-  .lightbox[open] {
+  .lightbox[open],
+  .promo[open] {
     animation: lightbox-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

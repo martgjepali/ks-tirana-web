@@ -62,7 +62,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/[la
   return (
     <>
       {/* Hero */}
-      <section className="bg-navy-900 text-white">
+      <section className="stripes bg-navy-900 text-white">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Reveal className="px-6 flex flex-col justify-center py-10 lg:py-14 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
             <p className="text-sm font-bold uppercase tracking-wide text-sky-300">

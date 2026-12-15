@@ -37,7 +37,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <section className="bg-navy-900 text-white">
+      <section className="stripes bg-navy-900 text-white">
         <Reveal className="wrap py-10 lg:py-12">
           <p className="text-sm font-bold uppercase tracking-wide text-sky-300">
             <Link href={`/${lang}/akademia`} className="hover:text-white">

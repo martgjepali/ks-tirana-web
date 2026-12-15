@@ -58,7 +58,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
         script={a.hero.script}
         size="md"
       >
-        <Link href={`/${lang}/akademia/apliko`} className="btn btn-primary !normal-case !tracking-normal !text-base">
+        <Link href={`/${lang}/akademia/apliko`} className="btn btn-primary">
           {dict.audit.home.academy}
           <Icon name="arrowRight" className="h-4 w-4" />
         </Link>
@@ -156,7 +156,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
       )}
 
       {/* Values band */}
-      <section className="bg-navy-900 text-white">
+      <section className="stripes bg-navy-900 text-white">
         <ul className="wrap grid grid-cols-1 gap-6 py-8 sm:grid-cols-3">
           {a.values.map((v, i) => (
             <li key={v.title} className="flex items-center gap-4 sm:justify-center">

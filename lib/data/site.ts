@@ -222,6 +222,22 @@ export type Fixture = {
   scoreHome: number | null;
   scoreAway: number | null;
   won: boolean | null;
+  /** Logo of the other team (uploaded in admin), else a jersey is drawn. */
+  opponentLogo: string | null;
+  /** Scheduled and not started yet (at the time of the request). */
+  isUpcoming: boolean;
+  /** "free" shows "Hyrje e lirë"; "paid" shows the entry text (price). */
+  entry: "free" | "paid" | null;
+  entryInfo: string | null;
+  tickets: {
+    /** Booking on this site (with capacity) is switched on for this match. */
+    enabled: boolean;
+    /** External ticketing page, when the club uses one instead. */
+    url: string | null;
+    capacity: number | null;
+    remaining: number | null;
+    maxPerBooking: number;
+  };
 };
 
 export const CLUB = "KS Tirana";
@@ -256,10 +272,29 @@ function toFixture(r: Record<string, unknown>, lang: Locale): Fixture {
     scoreHome: !played ? null : isHome ? ours : theirs,
     scoreAway: !played ? null : isHome ? theirs : ours,
     won: !played || ours === theirs ? null : ours! > theirs!,
+    opponentLogo: (r.opponent_logo_url as string | null) ?? null,
+    isUpcoming: r.status === "scheduled" && starts.getTime() > Date.now(),
+    entry: (r.entry as Fixture["entry"]) ?? null,
+    entryInfo: (r[`entry_info_${lang}`] as string | null) || (r.entry_info_sq as string | null) || null,
+    tickets: {
+      enabled: Boolean(r.tickets_enabled),
+      url: (r.ticket_url as string | null) ?? null,
+      capacity: (r.ticket_capacity as number | null) ?? null,
+      remaining: r.ticket_capacity == null ? null : Math.max(0, (r.ticket_capacity as number) - Number(r.booked ?? 0)),
+      maxPerBooking: (r.ticket_max_per_booking as number | undefined) ?? 4,
+    },
   };
 }
 
-const FIXTURE_COLUMNS = `f.*, d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en`;
+/** Whether visitors can book or buy tickets for this activity right now. */
+export function ticketsOpen(f: Fixture) {
+  return f.isUpcoming && (Boolean(f.tickets.url) || (f.tickets.enabled && f.tickets.remaining !== 0));
+}
+
+const FIXTURE_COLUMNS = `f.*, d.slug AS d_slug, d.name_sq AS d_name_sq, d.name_en AS d_name_en,
+  (SELECT coalesce(sum(b.quantity), 0)::int FROM ticket_bookings b WHERE b.fixture_id = f.id AND b.status <> 'cancelled') AS booked`;
+/** The public calendar lists what happens at the club's venues or what KS Tirana hosts or organises. */
+const HOSTED = "AND f.is_home";
 const FIXTURE_FROM = `FROM fixtures f JOIN disciplines d ON d.id = f.discipline_id
   WHERE d.is_published AND f.notes_sq IS DISTINCT FROM 'SHEMBULL'`;
 const UPCOMING = "(f.status = 'scheduled' AND f.starts_at >= now() OR f.status = 'live' AND f.starts_at >= now() - interval '4 hours')";
@@ -280,33 +315,69 @@ export const getNextAndLast = cache(async (lang: Locale) => {
 export const getHomeFixtures = cache(async (lang: Locale, count: number) => {
   await connection();
   const [upcoming, results] = await Promise.all([
-    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND ${UPCOMING} ORDER BY f.starts_at LIMIT $1`, [count]),
-    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.status = 'finished' AND f.starts_at <= now() ORDER BY f.starts_at DESC LIMIT $1`, [count]),
+    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} ${HOSTED} AND ${UPCOMING} ORDER BY f.starts_at LIMIT $1`, [count]),
+    query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} ${HOSTED} AND f.status = 'finished' AND f.starts_at <= now() ORDER BY f.starts_at DESC LIMIT $1`, [count]),
   ]);
   return { upcoming: upcoming.map((r) => toFixture(r, lang)), results: results.map((r) => toFixture(r, lang)) };
 });
 
-/** Link to one activity on the calendar page (its month, scrolled to the row). */
+/** Link to one activity's card on the calendar page. */
 export function calendarHref(lang: Locale, fixture: Pick<Fixture, "id" | "startsAt">) {
-  const month = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" }).format(new Date(fixture.startsAt));
-  return `/${lang}/kalendari?muaji=${month}#aktiviteti-${fixture.id}`;
+  return `/${lang}/kalendari#aktiviteti-${fixture.id}`;
 }
 
-/** Every fixture in one calendar month (Tirana time), optionally for some disciplines. */
-export const getFixturesForMonth = cache(
-  async (lang: Locale, year: number, month: number, slugs: string[] | null): Promise<Fixture[]> => {
+/** Where the "Book tickets" button of an activity leads. */
+export function ticketHref(lang: Locale, f: Fixture) {
+  return f.tickets.url ?? `/${lang}/kalendari/bileta/${f.id}`;
+}
+
+/**
+ * The public calendar: activities hosted by KS Tirana, optionally of some
+ * disciplines and one month (Tirana time). Upcoming ones (including postponed
+ * or cancelled, shown with their status) and the latest results.
+ */
+export const getCalendar = cache(
+  async (lang: Locale, slugs: string[] | null, month: { year: number; month: number } | null) => {
     await connection();
-    const rows = await query(
-      `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM}
-         AND f.starts_at >= make_timestamptz($1, $2, 1, 0, 0, 0, '${TZ}')
-         AND f.starts_at <  (make_date($1, $2, 1) + interval '1 month') AT TIME ZONE '${TZ}'
-         AND ($3::text[] IS NULL OR d.slug = ANY($3))
-       ORDER BY f.starts_at`,
-      [year, month, slugs],
-    );
-    return rows.map((r) => toFixture(r, lang));
+    const range = month
+      ? `AND f.starts_at >= make_timestamptz(${month.year}, ${month.month}, 1, 0, 0, 0, '${TZ}')
+         AND f.starts_at < (make_date(${month.year}, ${month.month}, 1) + interval '1 month') AT TIME ZONE '${TZ}'`
+      : "";
+    const [upcoming, results, months] = await Promise.all([
+      query(
+        `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} ${HOSTED} ${range} AND ($1::text[] IS NULL OR d.slug = ANY($1))
+           AND (${UPCOMING} OR f.status IN ('postponed', 'cancelled') AND f.starts_at >= now() - interval '1 day')
+         ORDER BY f.starts_at LIMIT 120`,
+        [slugs],
+      ),
+      query(
+        `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} ${HOSTED} ${range} AND ($1::text[] IS NULL OR d.slug = ANY($1))
+           AND f.status = 'finished' AND f.starts_at <= now()
+         ORDER BY f.starts_at DESC LIMIT 6`,
+        [slugs],
+      ),
+      // Months that have upcoming activities, for the date filter.
+      query<{ month: string }>(
+        `SELECT DISTINCT to_char(f.starts_at AT TIME ZONE '${TZ}', 'YYYY-MM') AS month ${FIXTURE_FROM} ${HOSTED}
+           AND ($1::text[] IS NULL OR d.slug = ANY($1)) AND f.starts_at >= date_trunc('month', now())
+         ORDER BY month LIMIT 18`,
+        [slugs],
+      ),
+    ]);
+    return {
+      upcoming: upcoming.map((r) => toFixture(r, lang)),
+      results: results.map((r) => toFixture(r, lang)),
+      months: months.map((m) => m.month),
+    };
   },
 );
+
+/** One upcoming activity whose tickets can be booked on this site. */
+export async function getBookableFixture(lang: Locale, id: number) {
+  await connection();
+  const [r] = await query(`SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND f.id = $1`, [id]);
+  return r ? toFixture(r, lang) : null;
+}
 
 /** Upcoming and recent fixtures of one discipline. */
 export async function getDisciplineFixtures(lang: Locale, disciplineId: number) {
@@ -331,7 +402,7 @@ export async function getFixtureForCalendar(id: number) {
 export async function getUpcomingForCalendar(slugs: string[] | null) {
   await connection();
   const rows = await query(
-    `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} AND ${UPCOMING}
+    `SELECT ${FIXTURE_COLUMNS} ${FIXTURE_FROM} ${HOSTED} AND ${UPCOMING}
        AND ($1::text[] IS NULL OR d.slug = ANY($1))
      ORDER BY f.starts_at LIMIT 500`,
     [slugs],

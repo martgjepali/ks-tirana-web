@@ -25,7 +25,7 @@ export default async function AcademyStaffPage({ params }: PageProps<"/[lang]/ak
 
   return (
     <>
-      <section className="bg-navy-900 text-white">
+      <section className="stripes bg-navy-900 text-white">
         <div className="wrap py-12 lg:py-16">
           <Breadcrumb tone="light" items={[{ label: dict.nav.academy, href: `/${lang}/akademia` }, { label: s.title }]} />
           <Reveal>

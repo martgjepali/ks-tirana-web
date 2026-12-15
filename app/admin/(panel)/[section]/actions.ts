@@ -67,8 +67,8 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
           values.set(key, slug);
           continue;
         }
-        if (field.options === "disciplines" || field.options === "coaches") {
-          const isDiscipline = field.options === "disciplines";
+        if (field.options === "disciplines" || field.options === "coaches" || field.options === "fixtures") {
+          const isDiscipline = field.options !== "coaches";
           const selected = opt(form, key);
           const selectedId = selected ? recordId(selected) : null;
           if ((field.required || selected) && selectedId === null) throw new AdminError(`Zgjidhni një vlerë për "${field.label}".`);
@@ -81,6 +81,11 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
         }
         values.set(key, fieldValue(form, field, field.options));
         if (kind === "datetime") timestamps.add(key);
+        if (key.endsWith("_href")) {
+          // Button links: a page of this site ("/kalendari") or a full web address.
+          const href = values.get(key) as string | null;
+          if (href && !href.startsWith("/") && !href.startsWith("#")) values.set(key, webUrl(href, field.label));
+        }
       }
 
       if (sectionKey === "lajme") {
@@ -111,6 +116,12 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
         if (hasFor !== hasAgainst || (!event && values.get("status") === "finished" && !hasFor)) {
           throw new AdminError("Për një ndeshje të përfunduar, plotësoni pikët e Tiranës dhe të kundërshtarit (ose zgjidhni statusin \"E planifikuar\").");
         }
+      }
+      if (sectionKey === "ndeshjet" && values.get("tickets_enabled") && !values.get("ticket_url") && !values.get("ticket_capacity")) {
+        throw new AdminError("Për rezervimin e biletave në faqe, plotësoni kapacitetin (numrin e biletave).");
+      }
+      if (sectionKey === "popup" && values.get("starts_at") && values.get("ends_at") && String(values.get("ends_at")) <= String(values.get("starts_at"))) {
+        throw new AdminError("Data e përfundimit duhet të jetë pas datës së fillimit.");
       }
       if (sectionKey === "personat" && values.get("is_published") && !values.get("consent_confirmed")) {
         throw new AdminError("Konfirmoni pëlqimin përpara publikimit.");

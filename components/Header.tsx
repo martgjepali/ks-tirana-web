@@ -79,7 +79,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary })
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const langSwitch = (
-    <span className="flex items-center gap-1.5 text-[0.95rem] font-bold text-strong">
+    <span className="flex items-center gap-1.5 font-display text-[1.2rem] font-extrabold text-strong">
       {(["sq", "en"] as const).map((code, i) => (
         <span key={code} className="flex items-center gap-1.5">
           {i > 0 && <span aria-hidden>/</span>}
@@ -101,8 +101,8 @@ export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary })
       style={{ viewTransitionName: "site-header" }}
       className={`site-header sticky top-0 z-50 transition-shadow duration-300 ${scrolled ? "shadow-[0_2px_24px_rgba(2,31,72,0.12)]" : ""}`}
     >
-      <div className="bg-navy-900 text-white">
-        <div className="wrap flex h-7 items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wide">
+      <div className="stripes bg-navy-900 text-white">
+        <div className="wrap flex h-7 items-center justify-between font-display text-[0.9rem] font-extrabold uppercase tracking-[0.08em]">
           <p>{dict.header.club}</p>
           <p className="hidden sm:block">{dict.header.founded}</p>
         </div>
@@ -112,7 +112,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary })
         <div className="wrap flex h-16 items-center justify-between gap-6 lg:h-[72px]">
           <Link href={`/${lang}`} className="flex shrink-0 items-center gap-3" aria-label="KS Tirana">
             <Image src="/images/ks-tirana-crest.png" alt="" width={39} height={48} priority className="h-11 w-auto" />
-            <span className="font-display text-[1.6rem] font-extrabold leading-none tracking-tight text-strong lg:text-[1.85rem]">
+            <span className="font-display text-[1.9rem] font-extrabold leading-none text-strong lg:text-[2.2rem]">
               KS TIRANA
             </span>
           </Link>
@@ -125,7 +125,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary })
                   <Link
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-[72px] items-center gap-1 text-[0.95rem] font-bold transition-colors ${
+                    className={`flex h-[72px] items-center gap-1 font-display text-[1.2rem] font-extrabold uppercase tracking-[0.03em] transition-colors ${
                       active ? "text-blue-500" : "text-strong hover:text-blue-500"
                     }`}
                   >
@@ -192,7 +192,7 @@ export function Header({ lang, dict }: { lang: Locale; dict: HeaderDictionary })
                 <li key={l.href} className="border-b border-line">
                   <Link
                     href={l.href}
-                    className={`font-display flex py-3.5 text-2xl font-extrabold ${isActive(l.href) ? "text-blue-500" : "text-strong"}`}
+                    className={`font-display flex py-3.5 text-3xl font-extrabold uppercase ${isActive(l.href) ? "text-blue-500" : "text-strong"}`}
                   >
                     {l.label}
                   </Link>

@@ -36,24 +36,24 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <section className="bg-navy-900 text-white">
-        <Reveal className="wrap py-8 lg:py-10">
-          <p className="text-sm font-bold uppercase tracking-wide text-sky-300">{c.eyebrow}</p>
-          <h1 className="display mt-2 text-5xl normal-case lg:text-[4rem]">{c.title}</h1>
+      <section className="stripes bg-blue-500 text-white">
+        <Reveal className="wrap py-10 lg:py-14">
+          <p className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white/85">{c.eyebrow}</p>
+          <h1 className="display mt-2 text-6xl normal-case lg:text-[5.5rem]">{c.title}</h1>
           <p className="mt-5 text-lg text-white/90">{c.subtitle}</p>
         </Reveal>
       </section>
 
-      <section className="bg-paper py-6 lg:py-8">
+      <section className="bg-paper py-8 lg:py-12">
         <div className="wrap grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
           <div className="border border-line bg-[#eef3fa] p-6 lg:p-8 [:root[data-theme=dark]_&]:bg-surface">
-            <h2 className="mb-5 text-2xl font-extrabold text-strong lg:text-3xl">{c.formTitle}</h2>
+            <h2 className="mb-5 text-3xl text-strong lg:text-4xl">{c.formTitle}</h2>
             <ContactForm dict={dict} lang={lang} defaultSubject={defaultSubject} />
           </div>
 
           <div className="space-y-5">
             <div className="bg-[#eef3fa] p-7 [:root[data-theme=dark]_&]:bg-surface">
-              <h2 className="text-3xl font-extrabold text-strong">{CLUB_INFO.name}</h2>
+              <h2 className="text-4xl text-strong">{CLUB_INFO.name}</h2>
               <p className="mt-3 text-sm font-bold text-blue-500">{c.labels.address}</p>
               <p className="text-lg font-bold text-strong">{CLUB_INFO.venue}</p>
               <p className="text-ink/65">{CLUB_INFO.address}</p>
@@ -77,8 +77,8 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
             {contacts.length > 0 && <dl className="space-y-3 border border-line p-5">
               {contacts.map(({ email, label }) => <div key={label}><dt className="text-sm font-bold text-strong">{label}</dt><dd><a className="break-words text-blue-600 underline" href={`mailto:${email}`}>{email}</a></dd></div>)}
             </dl>}
-            {socials.length > 0 && <div className="bg-navy-900 p-7 text-white">
-              <h2 className="text-3xl font-extrabold">{c.labels.follow}</h2>
+            {socials.length > 0 && <div className="stripes bg-navy-900 p-7 text-white">
+              <h2 className="text-4xl">{c.labels.follow}</h2>
               <ul className="mt-5 grid grid-cols-4 gap-3">
                 {socials.map((name) => (
                   <li key={name}>

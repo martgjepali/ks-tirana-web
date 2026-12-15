@@ -1,5 +1,5 @@
 import "server-only";
-import { FIXTURE_STATUSES, HISTORY_KINDS, NEWS_CATEGORIES, PRODUCT_CATEGORIES, PROJECT_KINDS, ROLES } from "./lookups";
+import { BOOKING_STATUSES, ENTRY_KINDS, FIXTURE_STATUSES, HISTORY_KINDS, NEWS_CATEGORIES, PRODUCT_CATEGORIES, PROJECT_KINDS, ROLES } from "./lookups";
 
 export type Options = { value: string | number; label: string }[];
 type FieldKind = "text" | "textarea" | "number" | "datetime" | "check" | "select" | "slug" | "sizes" | "url" | "photo" | "portrait" | "image";
@@ -9,7 +9,7 @@ export type FieldSpec = {
   kind?: FieldKind;
   required?: boolean;
   initial?: string | number | boolean;
-  options?: Options | "disciplines" | "coaches";
+  options?: Options | "disciplines" | "coaches" | "fixtures";
   pair?: boolean;
   min?: number;
   max?: number;
@@ -80,12 +80,70 @@ const sections: Record<string, Section> = {
       { key: "venue", label: "Vendi" }, { key: "competition", label: "Gara" },
       { key: "score_for", label: "Pikët e Tiranës", kind: "number", min: 0, max: 32767, hint: "Vetëm kur ndeshja ka përfunduar." },
       { key: "score_against", label: "Pikët e kundërshtarit", kind: "number", min: 0, max: 32767, hint: "Vetëm kur ndeshja ka përfunduar." },
-      pair("notes", "Shënime ose rezultat i garës"), { key: "is_home", label: "Ndeshje në shtëpi", kind: "check", initial: true },
+      pair("notes", "Shënime ose rezultat i garës"),
+      { key: "is_home", label: "Në ambientet tona / KS Tirana pritës ose organizator", kind: "check", initial: true, hint: "Kalendari publik shfaq vetëm këto aktivitete. Hiqeni për ndeshjet në fushë të kundërshtarit." },
+      { key: "opponent_logo_url", label: "Logoja e kundërshtarit", kind: "image", hint: "Opsionale. Pa logo shfaqet një fanellë." },
+      { key: "entry", label: "Hyrja", kind: "select", options: ENTRY_KINDS, hint: "\"Hyrje e lirë\" shfaq etiketën Hyrje e lirë / Free Entry." },
+      pair("entry_info", "Informacion mbi hyrjen", false, "text"),
+      { key: "tickets_enabled", label: "Rezervimi i biletave në faqe", kind: "check", hint: "Shfaq butonin \"Rezervo biletën\" te kalendari dhe në faqen kryesore." },
+      { key: "ticket_capacity", label: "Kapaciteti (numri i biletave)", kind: "number", min: 1, max: 100000, hint: "I detyrueshëm kur rezervimi është aktiv. Kur mbushet, butoni shfaq \"Biletat u rezervuan\"." },
+      { key: "ticket_max_per_booking", label: "Bileta maksimale për rezervim", kind: "number", min: 1, max: 20, initial: 4 },
+      { key: "ticket_url", label: "Lidhje e sistemit të biletave (opsionale)", kind: "url", hint: "Nëse klubi përdor një sistem të jashtëm biletash, butoni çon aty." },
     ],
     columns: [{ key: "entry_name", label: "Aktiviteti" }, disciplineColumn, { key: "starts_at", label: "Data", kind: "date" }, { key: "score", label: "Rezultati" }, statusColumn(FIXTURE_STATUSES)],
     list: `SELECT t.id, coalesce(t.event_name, t.opponent) AS entry_name, t.starts_at, t.status, d.name_sq AS discipline,
       CASE WHEN t.score_for IS NOT NULL THEN concat(t.score_for, ' : ', t.score_against) END AS score
       FROM fixtures t ${withDiscipline} ORDER BY t.starts_at DESC, t.id DESC`,
+  },
+  rezervimet: {
+    title: "Rezervimet e biletave", singular: "Rezervim", table: "ticket_bookings", name: "name",
+    fields: [status(BOOKING_STATUSES), { key: "staff_notes", label: "Shënime të stafit", kind: "textarea" }],
+    columns: [{ key: "name", label: "Emri" }, { key: "event", label: "Aktiviteti" }, { key: "quantity", label: "Bileta" }, { key: "created_at", label: "Rezervuar më", kind: "date" }, statusColumn(BOOKING_STATUSES)],
+    inbox: { fields: [
+      { key: "code", label: "Kodi i rezervimit" }, { key: "event", label: "Aktiviteti" }, { key: "quantity", label: "Numri i biletave" },
+      { key: "email", label: "Email" }, { key: "phone", label: "Telefoni" },
+    ] },
+    filters: ["status", "search"],
+    list: `SELECT t.id, t.name, t.quantity, t.status, t.created_at,
+      concat(to_char(f.starts_at AT TIME ZONE 'Europe/Tirane', 'DD.MM HH24:MI'), ' · ', coalesce(f.event_name, 'KS Tirana – ' || f.opponent)) AS event
+      FROM ticket_bookings t JOIN fixtures f ON f.id = t.fixture_id
+      WHERE ($2::text IS NULL OR t.status::text = $2)
+        AND ($1 = '' OR t.name ILIKE '%' || $1 || '%' OR t.code ILIKE '%' || $1 || '%' OR t.email ILIKE '%' || $1 || '%' OR coalesce(f.event_name, f.opponent) ILIKE '%' || $1 || '%')
+      ORDER BY f.starts_at DESC, t.created_at DESC`,
+  },
+  slideshow: {
+    title: "Slideshow i faqes kryesore", singular: "Slajd", table: "hero_slides", name: "title_sq",
+    fields: [
+      pair("title", "Titulli (i madh)", true, "text"), pair("subtitle", "Nëntitulli", false, "text"),
+      pair("tagline", "Slogani", false, "text"), pair("body", "Përshkrimi"),
+      { key: "photo_id", label: "Fotoja panoramike", kind: "photo", upload: true },
+      pair("cta1_label", "Butoni 1: teksti", false, "text"),
+      { key: "cta1_href", label: "Butoni 1: lidhja", hint: "P.sh. /sportet, /kalendari, /akademia/apliko ose https://…" },
+      pair("cta2_label", "Butoni 2: teksti", false, "text"),
+      { key: "cta2_href", label: "Butoni 2: lidhja", hint: "Lëreni bosh për një buton të vetëm." },
+      order, published(true),
+    ],
+    columns: [{ key: "title_sq", label: "Titulli" }, { key: "sort_order", label: "Rendi" }, publication],
+    list: "SELECT t.id, t.title_sq, t.sort_order, t.is_published FROM hero_slides t ORDER BY t.sort_order, t.id",
+  },
+  popup: {
+    title: "Pop-up promocional", singular: "Pop-up", table: "promo_popups", name: "title_sq",
+    fields: [
+      pair("title", "Titulli", true, "text"), pair("body", "Përshkrimi i shkurtër"),
+      { key: "image_url", label: "Imazhi ose posteri", kind: "image" },
+      { key: "fixture_id", label: "Lidhur me aktivitetin e kalendarit", kind: "select", options: "fixtures", hint: "Data, ora dhe vendi merren nga aktiviteti; pop-up fiket vetë kur aktiviteti fillon." },
+      { key: "event_at", label: "Data dhe ora e eventit", kind: "datetime", hint: "Vetëm kur nuk lidhet me kalendarin." },
+      { key: "venue", label: "Vendi" },
+      pair("cta_label", "Teksti i butonit", false, "text"),
+      { key: "cta_href", label: "Lidhja e butonit", hint: "P.sh. /akademia/apliko. Bosh: çon te aktiviteti në kalendar." },
+      { key: "starts_at", label: "Shfaqet nga (ora e Tiranës)", kind: "datetime", hint: "Bosh: menjëherë." },
+      { key: "ends_at", label: "Shfaqet deri më (ora e Tiranës)", kind: "datetime", hint: "Bosh: deri sa të çaktivizohet ose të fillojë eventi." },
+      { key: "is_published", label: "Aktiv", kind: "check" },
+    ],
+    columns: [{ key: "title_sq", label: "Titulli" }, { key: "period", label: "Periudha" }, publication],
+    list: `SELECT t.id, t.title_sq, t.is_published,
+      concat(coalesce(to_char(t.starts_at AT TIME ZONE 'Europe/Tirane', 'DD.MM.YYYY HH24:MI'), 'tani'), ' – ', coalesce(to_char(t.ends_at AT TIME ZONE 'Europe/Tirane', 'DD.MM.YYYY HH24:MI'), '…')) AS period
+      FROM promo_popups t ORDER BY t.updated_at DESC`,
   },
   disiplinat: {
     title: "Disiplinat", singular: "Disiplinë", table: "disciplines", name: "name_sq",
@@ -234,7 +292,9 @@ export function detailSql(section: Section) {
   const times = section.fields.filter((f) => f.kind === "datetime").map((f) => `${time(f.key)} AS ${f.key}`);
   const extras = section.table === "academy_applications" ? [
     "d.name_sq AS discipline", "a.name_sq AS programme",
-  ] : section.table === "fixtures" ? ["coalesce(t.event_name, t.opponent) AS entry_name"] : [];
-  const join = section.table === "academy_applications" ? `${withDiscipline} LEFT JOIN academy_programs a ON a.id = t.program_id` : "";
+  ] : section.table === "fixtures" ? ["coalesce(t.event_name, t.opponent) AS entry_name"]
+    : section.table === "ticket_bookings" ? [`concat(to_char(f.starts_at AT TIME ZONE 'Europe/Tirane', 'DD.MM.YYYY HH24:MI'), ' · ', coalesce(f.event_name, 'KS Tirana – ' || f.opponent)) AS event`] : [];
+  const join = section.table === "academy_applications" ? `${withDiscipline} LEFT JOIN academy_programs a ON a.id = t.program_id`
+    : section.table === "ticket_bookings" ? "JOIN fixtures f ON f.id = t.fixture_id" : "";
   return `SELECT ${["t.*", ...times, ...extras].join(", ")} FROM ${section.table} t ${join} WHERE t.id = $1`;
 }

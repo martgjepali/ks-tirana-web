@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { query } from "@/lib/db/pool";
 import { mergeSettings, type SiteSettings } from "@/lib/club";
 import { pick, type Locale } from "./locale";
+import { PHOTO_COLUMNS, toPhotoRef, type PhotoRef, type PhotoRow } from "./photos";
+import { photoVisible } from "./visibility";
 
 /*
  * Club-wide content edited in /admin: settings, sponsors and magazine issues.
@@ -164,5 +166,111 @@ export const getProjects = cache(async (lang: Locale): Promise<Project[]> => {
     }));
   } catch {
     return [];
+  }
+});
+
+/**
+ * A link typed in the admin: "/kalendari" becomes "/sq/kalendari" for the
+ * visitor's language; full addresses (https://…) and "#…" stay as they are.
+ */
+export function localHref(lang: Locale, href: string | null | undefined): string | null {
+  const value = href?.trim();
+  if (!value) return null;
+  if (/^(https?:|mailto:|tel:|#)/i.test(value)) return value;
+  const path = value.startsWith("/") ? value : `/${value}`;
+  return /^\/(sq|en)(\/|$|\?|#)/.test(path) ? path : `/${lang}${path === "/" ? "" : path}`;
+}
+
+export type HeroSlide = {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  tagline: string | null;
+  body: string | null;
+  photo: PhotoRef | null;
+  ctas: { label: string; href: string }[];
+};
+
+/** Home page slideshow (admin → Slideshow), in order. */
+export const getHeroSlides = cache(async (lang: Locale): Promise<HeroSlide[]> => {
+  await connection();
+  try {
+    const rows = await query<Record<string, unknown> & { photo: PhotoRow | null }>(
+      `SELECT s.*,
+         (SELECT json_build_object(${PHOTO_COLUMNS("ph").split(", ").map((c) => `'${c.split(".")[1]}', ${c}`).join(", ")})
+          FROM photos ph WHERE ph.id = s.photo_id AND ${photoVisible("ph")}) AS photo
+       FROM hero_slides s WHERE s.is_published ORDER BY s.sort_order, s.id`,
+    );
+    return rows.map((r) => ({
+      id: r.id as number,
+      title: pick(r, "title", lang)!,
+      subtitle: pick(r, "subtitle", lang),
+      tagline: pick(r, "tagline", lang),
+      body: pick(r, "body", lang),
+      photo: r.photo ? toPhotoRef(r.photo, lang) : null,
+      ctas: [1, 2].flatMap((n) => {
+        const label = pick(r, `cta${n}_label`, lang);
+        const href = localHref(lang, r[`cta${n}_href`] as string | null);
+        return label && href ? [{ label, href }] : [];
+      }),
+    }));
+  } catch {
+    return [];
+  }
+});
+
+export type PromoPopup = {
+  /** Changes when the pop-up is edited, so an edited campaign shows again. */
+  key: string;
+  title: string;
+  body: string | null;
+  image: string | null;
+  /** "e shtunë, 20 dhjetor 2026 · 18:00", from the linked activity or the pop-up's own date. */
+  when: string | null;
+  startsAt: string | null;
+  venue: string | null;
+  cta: { label: string; href: string } | null;
+};
+
+/**
+ * The pop-up to show now (admin → Pop-up promocional): published, inside its
+ * start and end time, and, when linked to a calendar activity, only until that
+ * activity starts (or while it is not cancelled/postponed/finished). The newest wins.
+ */
+export const getActivePopup = cache(async (lang: Locale): Promise<PromoPopup | null> => {
+  await connection();
+  try {
+    const [r] = await query<Record<string, unknown>>(
+      `SELECT p.*, coalesce(f.starts_at, p.event_at) AS at, coalesce(p.venue, f.venue) AS place,
+              extract(epoch FROM p.updated_at)::bigint AS version
+       FROM promo_popups p LEFT JOIN fixtures f ON f.id = p.fixture_id
+       WHERE p.is_published
+         AND (p.starts_at IS NULL OR p.starts_at <= now())
+         AND (p.ends_at IS NULL OR p.ends_at > now())
+         AND (f.id IS NULL OR f.status IN ('scheduled', 'live') AND f.starts_at > now() - interval '3 hours')
+         AND (p.fixture_id IS NOT NULL OR p.event_at IS NULL OR p.event_at > now() - interval '3 hours')
+       ORDER BY p.updated_at DESC LIMIT 1`,
+    );
+    if (!r) return null;
+    const at = r.at as Date | null;
+    const when = at
+      ? new Intl.DateTimeFormat(lang === "sq" ? "sq-AL" : "en-GB", {
+          timeZone: "Europe/Tirane", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+        }).format(at)
+      : null;
+    const label = pick(r, "cta_label", lang);
+    const href = localHref(lang, r.cta_href as string | null) ?? (r.fixture_id ? `/${lang}/kalendari#aktiviteti-${r.fixture_id}` : null);
+    return {
+      key: `${r.id}-${r.version}`,
+      title: pick(r, "title", lang)!,
+      body: pick(r, "body", lang),
+      image: (r.image_url as string | null) || null,
+      when,
+      startsAt: at ? at.toISOString() : null,
+      venue: (r.place as string | null) || null,
+      cta: href ? { label: label ?? (lang === "sq" ? "Mëso më shumë" : "Learn more"), href } : null,
+    };
+  } catch {
+    return null;
   }
 });

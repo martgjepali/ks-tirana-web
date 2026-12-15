@@ -31,7 +31,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <Field label="WhatsApp për biletat" hint="Përfshini prefiksin e shtetit, p.sh. +355.">
                 <Input name="whatsapp" type="tel" defaultValue={settings.tickets.whatsapp} />
               </Field>
-              <Check name="tickets_enabled" label="Shfaq rezervimin e biletave" defaultChecked={settings.tickets.enabled} />
+              <Check name="tickets_enabled" label="Rezervim me WhatsApp për ndeshjet me pagesë pa rezervim online" defaultChecked={settings.tickets.enabled} />
             </Grid>
             <SubmitButton>Ruaj cilësimet</SubmitButton>
           </form>

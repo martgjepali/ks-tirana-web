@@ -1,13 +1,17 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 import { query, transaction } from "@/lib/db/pool";
+import { getSiteSettings } from "@/lib/data/club";
+import { clubInbox, sendMail } from "@/lib/mail";
 
 /*
- * Public form submissions (Academy application, contact message). Stored in the
- * database and shown in /admin → Aplikimet / Mesazhet. Spam protection: a hidden
+ * Public form submissions (Academy application, contact message, ticket booking).
+ * Stored in the database and shown in /admin → Aplikimet / Mesazhet / Rezervimet;
+ * when SMTP is configured (lib/mail.ts) the club is also notified by email. Spam protection: a hidden
  * "website" field bots fill in, and at most 5 submissions per IP per hour
  * (the IP is stored only as a salted hash).
  */
@@ -67,7 +71,21 @@ export async function submitApplication(_: FormState, formData: FormData): Promi
        RETURNING id`,
       [d.program, d.child_name, birthYear, d.parent_name, d.phone, d.email, [`Datëlindja: ${d.birth_date}`, "Aplikanti madhor ose kujdestari ligjor u konfirmua.", d.experience].filter(Boolean).join("\n"), d.locale],
     );
-    return application ? { status: "done" } : { status: "error", message: "invalid" };
+    if (!application) return { status: "error", message: "invalid" };
+    after(async () => {
+      const { contact } = await getSiteSettings();
+      await sendMail({
+        to: clubInbox(contact.academyEmail || contact.email),
+        replyTo: d.email,
+        subject: `Aplikim i ri në Akademi: ${d.child_name}`,
+        text: [
+          `Fëmija: ${d.child_name} (datëlindja ${d.birth_date})`, `Programi: ${d.program}`,
+          `Prindi/kujdestari: ${d.parent_name}`, `Telefoni: ${d.phone}`, `Email: ${d.email}`,
+          d.experience ? `\nPërvoja: ${d.experience}` : "", "\nShikojeni në panelin e administrimit → Aplikimet.",
+        ].filter(Boolean).join("\n"),
+      });
+    });
+    return { status: "done" };
   } catch (error) {
     console.error(error);
     return { status: "error", message: "server" };
@@ -93,7 +111,112 @@ export async function submitMessage(_: FormState, formData: FormData): Promise<F
       "INSERT INTO contact_messages (name, email, subject, message, locale) VALUES ($1, $2, $3, $4, $5)",
       [d.name, d.email, d.subject, d.message, d.locale],
     );
+    // The email goes out after the response, so the visitor never waits for the mail server.
+    after(async () => {
+      const { contact } = await getSiteSettings();
+      await sendMail({
+        to: clubInbox(contact.email),
+        replyTo: d.email,
+        subject: `Mesazh nga faqja: ${d.subject ?? d.name}`,
+        text: `${d.message}\n\n— ${d.name} <${d.email}>\n(Përgjigjuni këtij emaili për t'i shkruar dërguesit.)`,
+      });
+    });
     return { status: "done" };
+  } catch (error) {
+    console.error(error);
+    return { status: "error", message: "server" };
+  }
+}
+
+// ---------------------------------------------------------------- tickets
+
+export type BookingState =
+  | { status: "idle" }
+  | { status: "done"; code: string; quantity: number }
+  | { status: "error"; message: "invalid" | "limit" | "server" | "closed" | "soldout" | "toomany"; remaining?: number };
+
+const Booking = z.object({
+  fixture: z.coerce.number().int().positive(),
+  name: text(120),
+  email: z.string().trim().email().max(160),
+  phone: text(40),
+  quantity: z.coerce.number().int().min(1).max(20),
+  privacy: z.literal("on"),
+  locale,
+});
+
+/** "KST-7K4P9Q": short, unambiguous (no 0/O, 1/I), read out at the entrance. */
+function bookingCode() {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  return `KST-${Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("")}`;
+}
+
+/**
+ * Reserves tickets for an activity whose booking is switched on in the admin.
+ * The activity row is locked while seats are counted, so two visitors can never
+ * take the last seats at the same time.
+ */
+export async function bookTickets(_: BookingState, formData: FormData): Promise<BookingState> {
+  if (formData.get("website")) return { status: "done", code: bookingCode(), quantity: 1 };
+  const parsed = Booking.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "invalid" };
+  const d = parsed.data;
+  try {
+    if (!(await allowed("tickets"))) return { status: "error", message: "limit" };
+    const result = await transaction(async (client): Promise<BookingState & { event?: Record<string, unknown> }> => {
+      const { rows: [f] } = await client.query(
+        `SELECT f.*, d.name_sq AS d_name_sq, d.name_en AS d_name_en,
+           (SELECT coalesce(sum(b.quantity), 0)::int FROM ticket_bookings b WHERE b.fixture_id = f.id AND b.status <> 'cancelled') AS booked
+         FROM fixtures f JOIN disciplines d ON d.id = f.discipline_id
+         WHERE f.id = $1 AND d.is_published FOR UPDATE OF f`,
+        [d.fixture],
+      );
+      if (!f || !f.tickets_enabled || f.ticket_url || f.status !== "scheduled" || f.starts_at <= new Date()) {
+        return { status: "error", message: "closed" };
+      }
+      if (d.quantity > f.ticket_max_per_booking) return { status: "error", message: "toomany", remaining: f.ticket_max_per_booking };
+      const remaining = f.ticket_capacity == null ? Infinity : f.ticket_capacity - f.booked;
+      if (remaining <= 0) return { status: "error", message: "soldout" };
+      if (d.quantity > remaining) return { status: "error", message: "soldout", remaining };
+      for (let attempt = 0; ; attempt++) {
+        const code = bookingCode();
+        const { rowCount } = await client.query(
+          `INSERT INTO ticket_bookings (fixture_id, code, name, email, phone, quantity, locale)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (code) DO NOTHING`,
+          [f.id, code, d.name, d.email, d.phone, d.quantity, d.locale],
+        );
+        if (rowCount) return { status: "done", code, quantity: d.quantity, event: f };
+        if (attempt > 4) throw new Error("Could not generate a unique booking code");
+      }
+    });
+    if (result.status !== "done" || !result.event) return result;
+    const f = result.event;
+    const sq = d.locale === "sq";
+    const title = (f.event_name as string | null) ?? (f.is_home ? `KS Tirana – ${f.opponent}` : `${f.opponent} – KS Tirana`);
+    const when = new Intl.DateTimeFormat(sq ? "sq-AL" : "en-GB", {
+      timeZone: "Europe/Tirane", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).format(f.starts_at as Date);
+    after(async () => {
+      const { contact } = await getSiteSettings();
+      const details = [title, when, (f.venue as string | null) ?? ""].filter(Boolean).join("\n");
+      await Promise.all([
+        sendMail({
+          to: d.email,
+          replyTo: contact.email,
+          subject: sq ? `Rezervimi juaj ${result.code} · KS Tirana` : `Your booking ${result.code} · KS Tirana`,
+          text: sq
+            ? `Përshëndetje ${d.name},\n\nRezervimi juaj u konfirmua.\n\nKodi: ${result.code}\nBileta: ${d.quantity}\n\n${details}\n\nTregoni këtë kod në hyrje. Për ndryshime, shkruani në ${contact.email}.\n\nKS Tirana`
+            : `Hello ${d.name},\n\nYour booking is confirmed.\n\nCode: ${result.code}\nTickets: ${d.quantity}\n\n${details}\n\nShow this code at the entrance. For changes, write to ${contact.email}.\n\nKS Tirana`,
+        }),
+        sendMail({
+          to: clubInbox(contact.email),
+          replyTo: d.email,
+          subject: `Rezervim bilete ${result.code}: ${d.quantity} × ${title}`,
+          text: `${d.name}\n${d.email}\n${d.phone}\nBileta: ${d.quantity}\n\n${details}\n\nShikojeni në panelin e administrimit → Rezervimet.`,
+        }),
+      ]);
+    });
+    return { status: "done", code: result.code, quantity: result.quantity };
   } catch (error) {
     console.error(error);
     return { status: "error", message: "server" };

@@ -50,7 +50,7 @@ export function ContactForm({ dict, lang, defaultSubject }: { dict: Dictionary; 
       </label>
       <p className="text-sm text-ink/80 sm:col-span-2">{dict.audit.contact.privacy} <Link href={`/${lang}/privatesia`} className="font-semibold text-blue-600 underline">{dict.audit.nav.privacy}</Link></p>
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="btn btn-primary min-w-56 !justify-start !text-base !normal-case !tracking-normal">
+        <button type="submit" disabled={pending} className="btn btn-primary min-w-56">
           {pending ? f.submitting : f.submit}
         </button>
         <p className="mt-4 text-xs text-ink/60">{f.required}</p>

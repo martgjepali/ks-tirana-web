@@ -2,7 +2,8 @@ import Image from "next/image";
 import { query } from "@/lib/db/pool";
 import { Card, Field, Input } from "@/components/admin/ui";
 import { ConfirmButton, ImageInput, MultiUpload, SubmitButton } from "@/components/admin/client";
-import { editMagazinePage, saveMagazinePdf, uploadMagazinePage } from "./magazine-actions";
+import { PdfPages } from "@/components/admin/PdfPages";
+import { clearMagazinePages, editMagazinePage, saveMagazinePdf, uploadMagazinePage } from "./magazine-actions";
 
 export async function MagazinePages({ id }: { id: number }) {
   const [pages, [issue]] = await Promise.all([
@@ -11,8 +12,17 @@ export async function MagazinePages({ id }: { id: number }) {
   ]);
   return (
     <>
+    <Card title="Si publikohet një numër i ri">
+      <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink/80">
+        <li><b>Faqet e shfletimit (flipbook):</b> ngarkoni PDF-në e revistës te «Krijo faqet nga PDF-ja». Çdo faqe e PDF-së bëhet automatikisht një faqe e flipbook-ut.</li>
+        <li>Si alternativë, ngarkoni faqet si imazhe <b>JPG ose PNG</b>, një skedar për faqe, në rendin e duhur dhe me kopertinën si faqen e parë (vertikale, rreth 1600–2200 px lartësi, të gjitha me të njëjtën madhësi).</li>
+        <li><b>Kopertina</b> (lart): imazhi i kopertinës që shfaqet në faqen Revista pranë butonit «Lexo».</li>
+        <li><b>PDF për shkarkim</b> (opsionale): vizitorët mund ta shkarkojnë të plotë.</li>
+        <li>Shënoni <b>Publikuar</b> dhe ruani: numri i ri shfaqet menjëherë në faqen Revista; numrat e mëparshëm mbeten në listë.</li>
+      </ol>
+    </Card>
     <div id="pdf">
-      <Card title="PDF i revistës">
+      <Card title="PDF për shkarkim (opsionale)">
         <form action={saveMagazinePdf.bind(null, id)} className="space-y-4">
           <ImageInput name="file" accept="application/pdf" current={issue?.pdf_url} label="Ngarko PDF" />
           <Field label="Ose vendos lidhjen publike të PDF-së" hint="Lëreni bosh dhe ruani për të hequr PDF-në. Për skedarë të mëdhenj përdorni lidhjen publike.">
@@ -23,8 +33,11 @@ export async function MagazinePages({ id }: { id: number }) {
       </Card>
     </div>
     <div id="faqet">
-      <Card title="Faqet e revistës">
-        <MultiUpload upload={uploadMagazinePage.bind(null, id)} label="Ngarko faqet" maxEdge={2200} />
+      <Card title={`Faqet e revistës (flipbook)${pages.length ? ` · ${pages.length} faqe` : ""}`}>
+        <div className="flex flex-wrap items-start gap-4">
+          <PdfPages upload={uploadMagazinePage.bind(null, id)} clear={clearMagazinePages.bind(null, id)} hasPages={pages.length > 0} />
+          <MultiUpload upload={uploadMagazinePage.bind(null, id)} label="Ose ngarko faqet si JPG/PNG" maxEdge={2200} />
+        </div>
         {pages.length === 0 && <p className="mt-4 text-sm text-ink/65">Nuk ka ende faqe.</p>}
         <ol className="mt-4 divide-y divide-line">
           {pages.map((page, i) => (

@@ -6,7 +6,7 @@ import { Icon } from "./Icons";
 export function AcademyStaffCard({ member, sizes, showBio = false }: { member: AcademyStaffMember; sizes: string; showBio?: boolean }) {
   return (
     <article>
-      <div className="relative aspect-[16/11] overflow-hidden bg-[#eef3fa] [:root[data-theme=dark]_&]:bg-surface">
+      <div className="relative aspect-[16/11] overflow-hidden bg-tint">
         {member.photo ? (
           <Image src={member.photo} alt="" fill unoptimized sizes={sizes} className="object-cover" style={{ objectPosition: "center 40%" }} />
         ) : (

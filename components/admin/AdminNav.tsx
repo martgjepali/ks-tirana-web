@@ -16,7 +16,6 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: IconN
       { href: "/admin/disiplinat", label: "Disiplinat", icon: "trophy" },
       { href: "/admin/personat", label: "Sportistët & stafi", short: "Sportistët", icon: "users" },
       { href: "/admin/fotot", label: "Fotot", icon: "camera" },
-      { href: "/admin/historia", label: "Historia e klubit", short: "Historia", icon: "clock" },
       { href: "/admin/projektet", label: "Projektet ndërkombëtare", short: "Projektet", icon: "org" },
       { href: "/admin/produktet", label: "Produktet (Shop)", short: "Produktet", icon: "shirt" },
       { href: "/admin/revista", label: "Revista", icon: "book" },
@@ -24,10 +23,19 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: IconN
     ],
   },
   {
-    title: "Faqja kryesore",
+    title: "Faqja kryesore & fotot hyrëse",
     items: [
-      { href: "/admin/slideshow", label: "Slideshow", icon: "camera" },
+      { href: "/admin/slideshow", label: "Slideshow i faqes kryesore", short: "Slideshow", icon: "camera" },
+      { href: "/admin/fotot-kryesore", label: "Fotot hyrëse të faqeve", short: "Fotot hyrëse", icon: "camera" },
       { href: "/admin/popup", label: "Pop-up promocional", short: "Pop-up", icon: "megaphone" },
+    ],
+  },
+  {
+    title: "Historia Bardheblu",
+    items: [
+      { href: "/admin/fotot-historike", label: "Fotot historike", short: "Fotot hist.", icon: "camera" },
+      { href: "/admin/historia", label: "Kronologjia, trofetë, legjendat", short: "Historia", icon: "clock" },
+      { href: "/admin/karuseli", label: "Karuseli i historisë (faqja kryesore)", short: "Karuseli", icon: "camera" },
     ],
   },
   {

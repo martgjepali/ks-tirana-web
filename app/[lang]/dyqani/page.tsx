@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { getHeroPhoto, getProducts, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/data/site";
-import { PhotoPageHero } from "@/components/PhotoPageHero";
+import { getProducts, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/data/site";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { MediaImage } from "@/components/MediaImage";
 import { EmptyState } from "@/components/EmptyState";
 import { Icon } from "@/components/Icons";
@@ -25,20 +26,19 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[la
   const [dict, products, hero, fansPhoto] = await Promise.all([
     getDictionary(lang),
     getProducts(lang, category),
-    getHeroPhoto(lang, "volejboll-femra", 2),
-    getHeroPhoto(lang, "basketboll-femra", 2),
+    getPageHero(lang, "dyqani"),
+    getPageHero(lang, "dyqani-tifozet"),
   ]);
   const s = dict.shop;
 
   return (
     <>
-      <PhotoPageHero photo={hero} title={s.hero.title} accentLine={1} side={s.hero.side} size="md">
-        <p className="w-full text-sm font-semibold uppercase tracking-[0.35em] text-white/90 lg:text-base">{s.hero.tagline}</p>
-        <Link href="#koleksioni" className="btn btn-primary">
+      <PageHero hero={hero} title={s.hero.title} accentLine={1} body={s.hero.tagline}>
+        <Link href="#koleksioni" className="btn btn-white">
           {s.hero.cta}
           <Icon name="arrowRight" className="h-4 w-4" />
         </Link>
-      </PhotoPageHero>
+      </PageHero>
 
       <section id="koleksioni" className="scroll-mt-28 bg-paper py-8 lg:py-10">
         <div className="wrap">
@@ -88,9 +88,9 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[la
       </section>
 
       {/* Official collection */}
-      <section className="grid grid-cols-1 bg-navy-900 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <section className="stripes grid grid-cols-1 bg-navy-900 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         <Reveal className="flex flex-col justify-center px-6 py-12 lg:py-14 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))] lg:pr-12">
-          <p className="eyebrow tracking-[0.3em] text-white/85">{s.collection.eyebrow}</p>
+          <p className="eyebrow text-sky-300">{s.collection.eyebrow}</p>
           <h2 className="display mt-3 text-4xl lg:text-5xl">
             {s.collection.title.map((l) => (
               <span key={l} className="block">
@@ -104,7 +104,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[la
             <Icon name="arrowRight" className="h-4 w-4" />
           </Link>
         </Reveal>
-        {fansPhoto && <MediaImage photo={fansPhoto} alt="" sizes="(min-width: 1024px) 60vw, 100vw" className="min-h-[260px]" />}
+        {fansPhoto.photo && <MediaImage photo={fansPhoto.photo} position={fansPhoto.position} alt="" sizes="(min-width: 1024px) 60vw, 100vw" className="min-h-[260px]" />}
       </section>
     </>
   );

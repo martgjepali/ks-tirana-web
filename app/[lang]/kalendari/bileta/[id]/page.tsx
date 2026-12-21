@@ -53,7 +53,7 @@ export default async function BookingPage({ params }: PageProps<"/[lang]/kalenda
         </div>
       </div>
 
-      <div className="mt-8 border border-line bg-[#eef3fa] p-6 lg:p-8 [:root[data-theme=dark]_&]:bg-surface">
+      <div className="mt-8 border border-line bg-tint p-6 lg:p-8">
         {open ? (
           <BookingForm dict={dict} lang={lang} fixtureId={fixture.id} max={max} />
         ) : (

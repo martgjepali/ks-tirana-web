@@ -6,6 +6,8 @@ import { getNews } from "@/lib/data/site";
 import { getPartners, getProjects, type Project } from "@/lib/data/club";
 import { NewsCard } from "@/components/NewsCard";
 import { Icon } from "@/components/Icons";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { pageMetadata } from "@/lib/seo";
 
@@ -20,8 +22,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/nderkombet
 export default async function International({ params }: PageProps<"/[lang]/nderkombetare">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, projects, partners, news] = await Promise.all([
-    getDictionary(lang), getProjects(lang), getPartners(), getNews(lang, 6, { category: "nderkombetare" }),
+  const [dict, projects, partners, news, hero] = await Promise.all([
+    getDictionary(lang), getProjects(lang), getPartners(), getNews(lang, 6, { category: "nderkombetare" }), getPageHero(lang, "nderkombetare"),
   ]);
   const t = dict.audit.international;
   const groups = ([["marredheniet", t.relations, "international"], ["projektet", t.projects, "project"]] as const)
@@ -54,10 +56,7 @@ export default async function International({ params }: PageProps<"/[lang]/nderk
   );
 
   return <>
-    <section className="stripes bg-navy-900 text-white"><div className="wrap py-12 lg:py-16">
-      <h1 className="display max-w-4xl text-4xl [overflow-wrap:anywhere] sm:text-6xl">{t.title}</h1>
-      <p className="mt-4 max-w-xl text-white/90">{t.description}</p>
-    </div></section>
+    <PageHero title={t.title} body={t.description} hero={hero} />
 
     {groups.map((g) => (
       <section key={g.id} id={g.id} className="wrap scroll-mt-28 py-8 lg:py-12">

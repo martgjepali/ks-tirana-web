@@ -6,6 +6,8 @@ import { search } from "@/lib/data/site";
 import { MediaImage } from "@/components/MediaImage";
 import { NewsCard } from "@/components/NewsCard";
 import { Icon } from "@/components/Icons";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/kerkim">): Promise<Metadata> {
   const { lang } = await params;
@@ -20,18 +22,15 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   if (!hasLocale(lang)) notFound();
   const raw = (await searchParams).q;
   const q = (typeof raw === "string" ? raw : "").trim().slice(0, 80);
-  const dict = await getDictionary(lang);
+  const [dict, hero] = await Promise.all([getDictionary(lang), getPageHero(lang, "kerkim")]);
   const s = dict.search;
   const results = q.length >= 2 ? await search(lang, q) : null;
   const total = results ? results.people.length + results.disciplines.length + results.news.length : 0;
 
   return (
     <>
-      <section className="stripes bg-navy-900 text-white">
-        <div className="wrap py-12 lg:py-16">
-          <h1 className="display text-5xl lg:text-7xl">{s.title}</h1>
-          <p className="mt-3 text-white/80">{s.subtitle}</p>
-          <form action={`/${lang}/kerkim`} role="search" className="mt-8 flex max-w-2xl gap-2">
+      <PageHero title={s.title} body={s.subtitle} hero={hero}>
+          <form action={`/${lang}/kerkim`} role="search" className="flex max-w-2xl gap-2">
             <label className="relative flex-1">
               <span className="sr-only">{s.title}</span>
               <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink/40" />
@@ -44,12 +43,11 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                 className="field !py-3.5 !pl-12 !text-base"
               />
             </label>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-white">
               {s.submit}
             </button>
           </form>
-        </div>
-      </section>
+      </PageHero>
 
       <section className="min-h-[40vh] bg-paper py-10 lg:py-12">
         <div className="wrap space-y-12">

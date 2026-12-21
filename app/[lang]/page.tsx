@@ -8,8 +8,9 @@ import { MediaImage } from "@/components/MediaImage";
 import { NewsCard } from "@/components/NewsCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SponsorBand } from "@/components/SponsorBand";
-import { calendarHref, getHeroPhoto, getHomeFixtures, getMediaPhotos, getNews, getShowcasePhotos, type Fixture } from "@/lib/data/site";
+import { calendarHref, getHomeFixtures, getMediaPhotos, getNews, getShowcasePhotos, type Fixture } from "@/lib/data/site";
 import { getActivePopup, getHeroSlides, getHistory, getMagazineIssues, getSiteSettings } from "@/lib/data/club";
+import { getHomeGallery, getPageHero } from "@/lib/data/heroes";
 import { HistoryCarousel, type HistorySlide } from "@/components/HistoryCarousel";
 import { HeroSlideshow, type Slide } from "@/components/HeroSlideshow";
 import { PromoPopup } from "@/components/PromoPopup";
@@ -30,13 +31,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">) {
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, news, fixtures, heroSets, academyPhoto, historyPhotos, history, [issue], disciplines, dbSlides, popup, settings] = await Promise.all([
+  const [dict, news, fixtures, heroSets, academyPhoto, historyPhotos, history, [issue], disciplines, dbSlides, popup, settings, gallery] = await Promise.all([
     getDictionary(lang),
     getNews(lang, 6),
     getHomeFixtures(lang, 5),
     Promise.all(["volejboll-femra", "basketboll-meshkuj", "atletike"].map((discipline) =>
       getShowcasePhotos(lang, { discipline, orientation: "landscape", limit: 1 }))),
-    getHeroPhoto(lang, "basketboll-meshkuj", 1),
+    getPageHero(lang, "home-akademia", "center 30%"),
     // History carousel: one photo from each of several disciplines.
     getMediaPhotos(lang, 1, 7),
     getHistory(lang),
@@ -45,6 +46,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     getHeroSlides(lang),
     getActivePopup(lang),
     getSiteSettings(),
+    getHomeGallery(lang),
   ]);
   const h = dict.home;
   const t = dict.audit;
@@ -65,9 +67,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   // Newest activity first in the card; the rest of the season below it. Everything comes from the calendar.
   const [next, ...upcoming] = fixtures.upcoming;
   // Archive photos from admin → Historia e klubit first, then photos from different disciplines.
+  // Historic photos (admin → Historia Bardheblu → Fotot historike) first, with their year; then the
+  // photos of admin → Karuseli i historisë, or recent photos from different sports until it has any.
   const historySlides: HistorySlide[] = [
-    ...history.archive.filter((e) => e.image).map((e): HistorySlide => ({ kind: "archive", image: { src: e.image!, alt: e.title } })),
-    ...historyPhotos.map((photo): HistorySlide => ({ kind: "photo", photo })),
+    ...history.archive.filter((e) => e.image).map((e): HistorySlide => ({ kind: "archive", image: { src: e.image!, alt: e.title, year: e.year } })),
+    ...(gallery.length
+      ? gallery.map(({ photo, caption }): HistorySlide => ({ kind: "photo", photo: caption ? { ...photo, alt: caption } : photo }))
+      : historyPhotos.map((photo): HistorySlide => ({ kind: "photo", photo }))),
   ];
   const title = (f: Fixture) => f.eventName ?? `${f.home} ${h.next.vs} ${f.away}`;
 
@@ -235,9 +241,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* Academy and magazine */}
       <section className="grid grid-cols-1 gap-4 bg-paper lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Link href={`/${lang}/akademia/apliko`} className="group relative flex min-h-[260px] overflow-hidden bg-navy-900 text-white">
-          {academyPhoto && (
+          {academyPhoto.photo && (
             <div className="absolute inset-y-0 left-0 w-full sm:w-1/2">
-              <MediaImage photo={academyPhoto} alt="" sizes="(min-width: 1024px) 32vw, 100vw" fill position="center 30%" />
+              <MediaImage photo={academyPhoto.photo} alt="" sizes="(min-width: 1024px) 32vw, 100vw" fill position={academyPhoto.position} />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-navy-900/40 to-navy-900" />
             </div>
           )}

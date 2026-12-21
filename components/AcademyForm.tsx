@@ -42,7 +42,7 @@ export function AcademyForm({
           {dict.formErrors[state.message]}
         </p>
       )}
-      <h2 className="text-2xl font-extrabold text-strong">{f.athlete}</h2>
+      <h2 className="section-label">{f.athlete}</h2>
       <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
         <Field label={f.name} required>
           <input name="child_name" required type="text" autoComplete="name" placeholder={f.namePlaceholder} className="field" />
@@ -67,7 +67,7 @@ export function AcademyForm({
         </Field>
       </div>
 
-      <h2 className="mt-8 text-2xl font-extrabold text-strong">{f.contact}</h2>
+      <h2 className="section-label mt-10">{f.contact}</h2>
       <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Field label={f.contactName} required>

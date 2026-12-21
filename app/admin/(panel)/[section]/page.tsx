@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAdministrator, requireStaff } from "@/lib/admin/session";
 import { recordId } from "@/lib/admin/form";
-import { disciplineOptions } from "@/lib/admin/lookups";
+import { disciplineOptions, thumbOf } from "@/lib/admin/lookups";
 import { getSection, type Section } from "@/lib/admin/sections";
 import { query } from "@/lib/db/pool";
 import { Badge, Field, FilterButton, Input, LinkButton, Notice, PageHeader, Select, Table, one } from "@/components/admin/ui";
@@ -16,6 +16,10 @@ function cell(row: Row, column: Section["columns"][number]) {
   const value = row[column.key];
   const label = column.options?.find((o) => o.value === value)?.label;
   switch (column.kind) {
+    case "thumb": return typeof value === "string" && value
+      // eslint-disable-next-line @next/next/no-img-element -- small stored thumbnail (photo library key or uploaded image URL)
+      ? <img src={/^(\/|https?:)/.test(value) ? value : thumbOf(value)} alt="" className="h-12 w-20 rounded-sm object-cover" />
+      : <span className="text-ink/50">Pa foto</span>;
     case "published": return <Badge tone={value ? "green" : "gray"}>{value ? "Publikuar" : "I fshehur"}</Badge>;
     case "date": return value instanceof Date ? dateTime.format(value) : "—";
     case "news": {
@@ -68,7 +72,7 @@ export default async function EntryList({ params, searchParams }: { params: Prom
       )}
       <Table head={section.columns.map((column) => column.label)} mobileColumns={section.columns.slice(1).map(({ key, kind }) => {
         if (kind === "date") return "calendar";
-        if (kind === "published" || kind === "news" || kind === "status") return "value";
+        if (kind === "published" || kind === "news" || kind === "status" || kind === "thumb") return "value";
         return columnIcons[key];
       })} rows={rows.map((row) => ({
         id: row.id,

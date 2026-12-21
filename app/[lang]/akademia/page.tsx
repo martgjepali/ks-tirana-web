@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
-import { PhotoPageHero } from "@/components/PhotoPageHero";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { AcademyPrograms } from "@/components/AcademyPrograms";
 import { MediaImage } from "@/components/MediaImage";
 import { roleLabel } from "@/components/PersonCard";
 import { Icon, type IconName } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCoaches, getDisciplines } from "@/lib/data/sports";
-import { getHeroPhoto, getNews, getPrograms } from "@/lib/data/site";
+import { getNews, getPrograms } from "@/lib/data/site";
 import { NewsCard } from "@/components/NewsCard";
 import { getAcademyStaff } from "@/lib/data/club";
 import { AcademyStaffCard } from "@/components/AcademyStaffCard";
@@ -33,7 +34,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
     getPrograms(lang),
     getAcademyStaff(lang, 4),
     getCoaches(lang, 4),
-    getHeroPhoto(lang, "basketboll-meshkuj", 4),
+    getPageHero(lang, "akademia"),
     getDisciplines(lang),
     // Academy news appear here automatically (news category "Akademia").
     getNews(lang, 4, { category: "akademia" }),
@@ -50,22 +51,21 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
 
   return (
     <>
-      <PhotoPageHero
-        photo={hero}
+      <PageHero
+        hero={hero}
         eyebrow={a.hero.eyebrow.join(" • ")}
         title={a.hero.title}
         body={a.hero.subtitle}
         script={a.hero.script}
-        size="md"
       >
-        <Link href={`/${lang}/akademia/apliko`} className="btn btn-primary">
+        <Link href={`/${lang}/akademia/apliko`} className="btn btn-white">
           {dict.audit.home.academy}
           <Icon name="arrowRight" className="h-4 w-4" />
         </Link>
-      </PhotoPageHero>
+      </PageHero>
 
       {/* Discover your passion */}
-      <section className="bg-[#eef3fa] py-8 lg:py-10 [:root[data-theme=dark]_&]:bg-surface">
+      <section className="bg-tint py-8 lg:py-10">
         <div className="wrap">
           <AcademyPrograms
             lang={lang}
@@ -84,8 +84,8 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
       <section className="bg-paper py-10 lg:py-12">
         <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-center">
           <Reveal>
-            <p className="eyebrow text-[0.6875rem] text-ink/60">{a.coaches.eyebrow}</p>
-            <h2 className="mt-2 text-3xl font-extrabold leading-tight text-strong lg:text-[2.1rem]">
+            <p className="eyebrow text-blue-500">{a.coaches.eyebrow}</p>
+            <h2 className="display mt-2 text-4xl text-strong lg:text-[2.6rem]">
               {a.coaches.title.map((l) => (
                 <span key={l} className="block">
                   {l}
@@ -93,7 +93,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
               ))}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink/70">{a.coaches.body}</p>
-            <Link href={`/${lang}/akademia/stafi`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-500 underline underline-offset-4">
+            <Link href={`/${lang}/akademia/stafi`} className="link-arrow mt-5">
               {a.coaches.cta}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Link>
@@ -116,7 +116,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/akademi
                     {c.portrait ? (
                       <MediaImage photo={c.portrait} alt="" sizes="(min-width: 1024px) 16vw, 45vw" className="aspect-[16/11]" position="center 20%" />
                     ) : (
-                      <div className="flex aspect-[16/11] items-center justify-center bg-[#eef3fa] [:root[data-theme=dark]_&]:bg-surface">
+                      <div className="flex aspect-[16/11] items-center justify-center bg-tint">
                         <Icon name="users" className="h-10 w-10 text-navy-700/25" />
                       </div>
                     )}

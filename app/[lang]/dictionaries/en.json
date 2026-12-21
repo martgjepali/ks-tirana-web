@@ -851,7 +851,10 @@
       "messages": "Contact messages",
       "safeguards": "Access and safeguards",
       "access": "Applications and messages are stored in the site’s administration system for authorised staff to review. The site temporarily records hashed technical identifiers to limit spam.",
-      "questions": "Contact KS Tirana with questions or requests about your personal information."
+      "questions": "Contact KS Tirana with questions or requests about your personal information.",
+      "tickets": "Ticket bookings",
+      "ticketsBody": "For a ticket booking we keep your name, email, phone and the number of tickets, only to confirm the booking and check entry at the event. The confirmation is sent to your email.",
+      "emailBody": "When a form is sent, the club receives an email notification at its official address."
     },
     "media": {
       "title": "Media centre",

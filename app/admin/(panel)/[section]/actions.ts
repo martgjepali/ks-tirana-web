@@ -48,7 +48,7 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
     const saved = await withUploads(async (client, undo) => {
       const previous = id ? (await client.query(`SELECT * FROM ${section.table} WHERE id = $1 FOR UPDATE`, [id])).rows[0] : undefined;
       if (id && !previous) throw new AdminError("Ky element nuk ekziston më.");
-      const values = new Map<string, unknown>();
+      const values = new Map<string, unknown>(Object.entries(section.fixed ?? {}));
       const timestamps = new Set<string>();
       const disciplineValue = opt(form, "discipline_id");
       const discipline = disciplineValue ? recordId(disciplineValue) : null;
@@ -122,6 +122,9 @@ export async function saveEntry(sectionKey: string, routeId: string, form: FormD
       }
       if (sectionKey === "popup" && values.get("starts_at") && values.get("ends_at") && String(values.get("ends_at")) <= String(values.get("starts_at"))) {
         throw new AdminError("Data e përfundimit duhet të jetë pas datës së fillimit.");
+      }
+      if (sectionKey === "karuseli" && !asFile(form.get("photo_id_file")) && !opt(form, "photo_id")) {
+        throw new AdminError("Ngarkoni ose zgjidhni një foto.");
       }
       if (sectionKey === "personat" && values.get("is_published") && !values.get("consent_confirmed")) {
         throw new AdminError("Konfirmoni pëlqimin përpara publikimit.");

@@ -43,7 +43,7 @@ export async function SponsorBand({
     });
 
   return (
-    <section className="bg-[#eef3fa] [:root[data-theme=dark]_&]:bg-surface">
+    <section className="bg-tint">
       <div className="wrap py-4">
         <div className="grid grid-cols-1 items-center gap-5 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
           {main ? (

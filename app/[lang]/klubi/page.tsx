@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
 import Image from "next/image";
-import { getHeroPhoto, getShowcasePhotos } from "@/lib/data/site";
+import { getShowcasePhotos } from "@/lib/data/site";
+import { getPageHero } from "@/lib/data/heroes";
+import { PageHero } from "@/components/PageHero";
 import { getHistory } from "@/lib/data/club";
 import { MediaImage } from "@/components/MediaImage";
 import { HistoryTimeline } from "@/components/HistoryTimeline";
@@ -27,8 +29,8 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
   const [dict, history, hero, quotePhoto, ...cardSets] = await Promise.all([
     getDictionary(lang),
     getHistory(lang),
-    getHeroPhoto(lang, "volejboll-meshkuj"),
-    getHeroPhoto(lang, "volejboll-femra", 2),
+    getPageHero(lang, "klubi", "center 30%"),
+    getPageHero(lang, "klubi-citati"),
     ...CARD_FROM.map((d) => getShowcasePhotos(lang, { discipline: d, orientation: "portrait", limit: 1 })),
   ]);
   const h = dict.history;
@@ -40,27 +42,10 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
   return (
     <>
       {/* Hero with timeline */}
-      <section className="relative overflow-hidden bg-navy-950 text-white">
-        {hero && <MediaImage photo={hero} alt="" sizes="100vw" fill priority position="center 30%" className="hero-media archive" />}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(1,26,62,0.97) 25%, rgba(1,26,62,0.7) 55%, rgba(2,46,110,0.5) 100%), linear-gradient(0deg, rgba(1,26,62,0.95), transparent 45%)",
-          }}
-        />
-        <div className="wrap relative pb-10 pt-14 lg:pt-16">
-          <Reveal className="max-w-2xl">
-            <p className="eyebrow text-white/85">{h.hero.eyebrow}</p>
-            <h1 className="display mt-4 text-4xl [overflow-wrap:anywhere] sm:text-6xl lg:text-[6rem]">
-              <span className="block">{h.hero.title[0]}</span>
-              <span className="block text-blue-400">{h.hero.title[1]}</span>
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-white/90 lg:text-lg">{h.hero.body}</p>
-          </Reveal>
-          <div className="mt-12">
-            <HistoryTimeline items={h.timeline} labels={{ prev: h.prev, next: h.next }} />
-          </div>
+      <PageHero eyebrow={h.hero.eyebrow} title={h.hero.title} accentLine={1} body={h.hero.body} hero={hero} archive />
+      <section className="stripes bg-navy-900 text-white">
+        <div className="wrap border-t border-white/15 pb-10 pt-8">
+          <HistoryTimeline items={h.timeline} labels={{ prev: h.prev, next: h.next }} />
         </div>
       </section>
 
@@ -194,7 +179,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/klubi">
             <p className="leading-relaxed text-ink/80">{h.quote.body}</p>
           </Reveal>
         </div>
-        {quotePhoto && <MediaImage photo={quotePhoto} alt="" sizes="(min-width: 1024px) 42vw, 100vw" className="min-h-[280px]" />}
+        {quotePhoto.photo && <MediaImage photo={quotePhoto.photo} position={quotePhoto.position} alt="" sizes="(min-width: 1024px) 42vw, 100vw" className="min-h-[280px]" />}
       </section>
 
       {/* Mission and values (proposal slide 09, "Trashëgimia sportive") */}

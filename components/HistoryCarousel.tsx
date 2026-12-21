@@ -5,7 +5,7 @@ import type { PhotoRef } from "@/lib/data/photos";
 import { MediaImage } from "./MediaImage";
 
 /** An archive photo uploaded in admin → Historia e klubit (a plain image URL). */
-export type ArchiveSlide = { src: string; alt: string };
+export type ArchiveSlide = { src: string; alt: string; year?: string | null };
 export type HistorySlide = { kind: "photo"; photo: PhotoRef } | { kind: "archive"; image: ArchiveSlide };
 
 const INTERVAL = 5500;
@@ -52,6 +52,12 @@ export function HistoryCarousel({ slides, label }: { slides: HistorySlide[]; lab
                 {/* eslint-disable-next-line @next/next/no-img-element -- uploaded archive image, already resized at upload */}
                 <img src={slide.image.src} alt={slide.image.alt} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
               </div>
+            )}
+            {slide.kind === "archive" && (
+              <p className="absolute bottom-0 left-0 z-10 max-w-[85%] bg-navy-950/85 px-4 py-2 text-white">
+                {slide.image.year && <span className="font-display text-xl font-extrabold">{slide.image.year} · </span>}
+                <span className="text-sm font-semibold">{slide.image.alt}</span>
+              </p>
             )}
           </div>
         ))}

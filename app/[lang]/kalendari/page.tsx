@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
 import { getDisciplines } from "@/lib/data/sports";
-import { getCalendar, getHeroPhoto } from "@/lib/data/site";
+import { getCalendar } from "@/lib/data/site";
+import { getPageHero } from "@/lib/data/heroes";
 import { getSiteSettings } from "@/lib/data/club";
 import { whatsappLink } from "@/lib/club";
 import { Icon } from "@/components/Icons";
-import { MediaImage } from "@/components/MediaImage";
+import { PageHero } from "@/components/PageHero";
 import { JsonLd } from "@/components/JsonLd";
 import { EventCard, sportIcon } from "@/components/EventCard";
 import { FilterSelect } from "@/components/FilterSelect";
@@ -36,7 +37,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
     ? { key: monthParam, year: Number(monthParam.slice(0, 4)), month: Number(monthParam.slice(5)) }
     : null;
   const [dict, disciplines, hero, settings] = await Promise.all([
-    getDictionary(lang), getDisciplines(lang), getHeroPhoto(lang, "basketboll-meshkuj", 2), getSiteSettings(),
+    getDictionary(lang), getDisciplines(lang), getPageHero(lang, "kalendari", "center 30%"), getSiteSettings(),
   ]);
   // A single discipline (links from a discipline page) or a sport group tab.
   const selected = disciplines.find((d) => d.slug === one(sp.disiplina));
@@ -75,13 +76,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
   return (
     <>
       {structured.length > 0 && <JsonLd data={structured} />}
-      <section className="stripes grid bg-navy-900 text-white lg:grid-cols-2">
-        <div className="flex flex-col justify-center px-6 py-12 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
-          <h1 className="display text-5xl [overflow-wrap:anywhere] sm:text-7xl">{c.hero.title[0]}</h1>
-          <p className="mt-4 max-w-lg text-lg text-white/90">{e.calendar.intro}</p>
-        </div>
-        {hero && <MediaImage photo={hero} alt="" sizes="(min-width: 1024px) 50vw, 100vw" priority className="min-h-48 lg:min-h-72" position="center 30%" />}
-      </section>
+      <PageHero title={c.hero.title[0]} body={e.calendar.intro} hero={hero} />
 
       <section id="kalendari" className="wrap scroll-mt-24 py-8 lg:py-12">
         {/* Filters: sport and month. */}

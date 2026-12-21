@@ -82,13 +82,13 @@ export default async function PersonPage({ params }: PageProps<"/[lang]/sportet/
 
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <div>
-                <h2 className="border-l-4 border-blue-500 pl-3 text-xl font-bold text-strong">{p.bio}</h2>
+                <h2 className="section-label">{p.bio}</h2>
                 <p className={`mt-4 whitespace-pre-line leading-relaxed ${person.bio ? "text-ink/75" : "text-ink/50"}`}>
                   {person.bio ?? p.noBio}
                 </p>
               </div>
               <div>
-                <h2 className="border-l-4 border-blue-500 pl-3 text-xl font-bold text-strong">{p.achievements}</h2>
+                <h2 className="section-label">{p.achievements}</h2>
                 <ul className="mt-4 space-y-3 border-l border-line pl-4">
                   {(achievements.length > 0 ? achievements : ["–", "–", "–"]).map((a, i) => (
                     <li key={i} className="flex items-start gap-3 text-sm text-ink/80">

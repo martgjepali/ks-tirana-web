@@ -17,13 +17,13 @@ export type Slide = {
   ctas: { label: string; href: string }[];
 };
 
-const INTERVAL = 7000;
+const INTERVAL = 5500;
 
 /**
  * Home hero from the client's reference ("WE ARE TIRONA / HOME OF CHAMPIONS"):
  * a panoramic photo across the full width, with a royal-blue striped panel and
  * the crest over it. Slides (admin → Slideshow) crossfade on their own; arrows,
- * the counter and the dots move manually. Autoplay pauses on hover, on focus,
+ * the counter and the dots move manually. Autoplay pauses while a control has keyboard focus,
  * with the pause button, while the tab is hidden, and never runs with reduced motion.
  * On phones the panel sits under the photo.
  */
@@ -35,18 +35,18 @@ export function HeroSlideshow({
   labels: { name: string; previous: string; next: string; pause: string; play: string; slide: string };
 }) {
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [stopped, setStopped] = useState(false);
   const count = slides.length;
   const go = useCallback((step: number) => setIndex((i) => (i + step + count) % count), [count]);
 
   useEffect(() => {
-    if (count < 2 || hovered || stopped || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (count < 2 || focused || stopped || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") go(1);
     }, INTERVAL);
     return () => clearInterval(timer);
-  }, [count, hovered, stopped, go]);
+  }, [count, focused, stopped, go]);
 
   if (count === 0) return null;
 
@@ -55,10 +55,8 @@ export function HeroSlideshow({
       className="relative bg-navy-900"
       aria-roledescription="carousel"
       aria-label={labels.name}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false); }}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false); }}
     >
       {/* Photos: one layer per slide, crossfading. */}
       <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto">
@@ -80,7 +78,7 @@ export function HeroSlideshow({
             <button type="button" aria-label={labels.previous} onClick={() => go(-1)} className="grid h-12 w-12 place-items-center hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white lg:h-14 lg:w-14">
               <Icon name="arrowLeft" className="h-5 w-5" />
             </button>
-            <span className="min-w-14 text-center font-display text-xl font-extrabold tabular-nums" aria-live={stopped || hovered ? "polite" : "off"}>
+            <span className="min-w-14 text-center font-display text-xl font-extrabold tabular-nums" aria-live={stopped || focused ? "polite" : "off"}>
               {index + 1} / {count}
             </span>
             <button type="button" aria-label={labels.next} onClick={() => go(1)} className="grid h-12 w-12 place-items-center hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white lg:h-14 lg:w-14">

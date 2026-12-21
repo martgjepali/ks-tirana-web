@@ -11,7 +11,9 @@ import { EmptyState } from "@/components/EmptyState";
 import { MediaImage } from "@/components/MediaImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { Icon } from "@/components/Icons";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
+import { StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/lajme">): Promise<Metadata> {
   const { lang } = await params;
@@ -29,8 +31,8 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
   const sp = await searchParams;
   const requested = sp.filtri;
   const filter = FILTERS.find((f) => f === requested);
-  const [dict, disciplines, photos, settings] = await Promise.all([
-    getDictionary(lang), getDisciplines(lang), getMediaPhotos(lang, 1, 5), getSiteSettings(),
+  const [dict, disciplines, photos, settings, hero] = await Promise.all([
+    getDictionary(lang), getDisciplines(lang), getMediaPhotos(lang, 1, 5), getSiteSettings(), getPageHero(lang, "lajme"),
   ]);
   const discipline = disciplines.find(({ slug }) => slug === sp.disiplina);
   const news = await getNews(lang, 48, { filter, disciplineId: discipline?.id });
@@ -70,13 +72,10 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
 
   return (
     <>
-      <section className="bg-paper pt-10 lg:pt-12">
-        <div className="wrap flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal>
-            <h1 className="display text-4xl text-strong [overflow-wrap:anywhere] sm:text-6xl lg:text-[5.5rem]">{n.title}</h1>
-            <p className="mt-2 text-sm font-semibold uppercase tracking-[0.12em] text-ink/70">{n.subtitle}</p>
-          </Reveal>
-          <nav className="flex flex-wrap gap-2 lg:pb-3" aria-label={n.title}>
+      <PageHero title={n.title} body={n.subtitle} hero={hero} />
+      <section className="bg-paper pt-8 lg:pt-10">
+        <div className="wrap flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <nav className="flex flex-wrap gap-2" aria-label={n.title}>
             <Link href={href()} className="chip" aria-current={filter ? undefined : "true"}>
               {n.filters.all}
             </Link>
@@ -86,8 +85,7 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
               </Link>
             ))}
           </nav>
-        </div>
-        <form action={`/${lang}/lajme`} className="wrap mt-4 flex flex-wrap items-end gap-2">
+        <form action={`/${lang}/lajme`} className="flex flex-wrap items-end gap-2">
           {filter && <input type="hidden" name="filtri" value={filter} />}
           <label className="text-sm font-bold text-strong">{dict.audit.news.discipline}
             <select name="disiplina" defaultValue={discipline?.slug ?? ""} className="field mt-1 block">
@@ -97,6 +95,7 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
           </label>
           <button className="btn btn-ghost min-h-11" type="submit">{dict.audit.news.filter}</button>
         </form>
+        </div>
       </section>
 
       {/* Lead story + two more */}
@@ -114,10 +113,10 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
       </section>
 
       {/* Latest photos + media centre */}
-      <section className="bg-[#eef6fd] py-6 [:root[data-theme=dark]_&]:bg-surface">
+      <section className="bg-tint py-6">
         <div className="wrap grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_minmax(0,18rem)]">
           <div>
-            <h2 className="display text-3xl text-blue-500">{n.photos.title}</h2>
+            <h2 className="section-label">{n.photos.title}</h2>
             <p className="mt-2 text-sm text-ink/70">{n.photos.body}</p>
           </div>
           <PhotoGallery photos={photos} labels={dict.sports.lightbox} gridClassName="grid-cols-3 gap-3 sm:grid-cols-5" />
@@ -150,9 +149,9 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
         <section className="bg-paper py-10 lg:py-12">
           <div className="wrap">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="display text-2xl normal-case text-strong">{n.latest}</h2>
+              <h2 className="section-label">{n.latest}</h2>
               {filter && (
-                <Link href={`/${lang}/lajme`} className="inline-flex items-center gap-2 text-sm font-semibold text-blue-500">
+                <Link href={`/${lang}/lajme`} className="link-arrow">
                   {n.all}
                   <Icon name="arrowRight" className="h-4 w-4" />
                 </Link>

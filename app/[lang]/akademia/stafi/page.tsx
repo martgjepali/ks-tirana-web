@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../../dictionaries";
 import { getAcademyStaff } from "@/lib/data/club";
 import { AcademyStaffCard } from "@/components/AcademyStaffCard";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { Icon } from "@/components/Icons";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/akademia/stafi">): Promise<Metadata> {
@@ -20,21 +21,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/akademia/s
 export default async function AcademyStaffPage({ params }: PageProps<"/[lang]/akademia/stafi">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, staff] = await Promise.all([getDictionary(lang), getAcademyStaff(lang)]);
+  const [dict, staff, hero] = await Promise.all([getDictionary(lang), getAcademyStaff(lang), getPageHero(lang, "akademia-stafi", "center 25%")]);
   const s = dict.academy.staff;
 
   return (
     <>
-      <section className="stripes bg-navy-900 text-white">
-        <div className="wrap py-12 lg:py-16">
-          <Breadcrumb tone="light" items={[{ label: dict.nav.academy, href: `/${lang}/akademia` }, { label: s.title }]} />
-          <Reveal>
-            <p className="eyebrow mt-6 text-white/85">{s.eyebrow}</p>
-            <h1 className="display mt-3 text-4xl [overflow-wrap:anywhere] sm:text-6xl">{s.title}</h1>
-            <p className="mt-4 max-w-xl text-white/90">{s.body}</p>
-          </Reveal>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ label: dict.nav.academy, href: `/${lang}/akademia` }, { label: s.title }]}
+        eyebrow={s.eyebrow}
+        title={s.title}
+        body={s.body}
+        hero={hero}
+      />
 
       <section className="bg-paper py-10 lg:py-12">
         <div className="wrap">

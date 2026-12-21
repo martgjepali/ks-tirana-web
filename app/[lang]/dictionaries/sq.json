@@ -851,7 +851,10 @@
       "messages": "Mesazhet e kontaktit",
       "safeguards": "Qasja dhe mbrojtja",
       "access": "Aplikimet dhe mesazhet ruhen në sistemin e administrimit të faqes. Stafi me llogari të autorizuar mund t’i shqyrtojë. Për të kufizuar spam-in, faqja ruan përkohësisht shenja teknike të koduara të dërgesave.",
-      "questions": "Për pyetje ose kërkesa për të dhënat tuaja, kontaktoni KS Tiranën."
+      "questions": "Për pyetje ose kërkesa për të dhënat tuaja, kontaktoni KS Tiranën.",
+      "tickets": "Rezervimet e biletave",
+      "ticketsBody": "Për një rezervim biletash ruhen emri, email-i, telefoni dhe numri i biletave, vetëm për të konfirmuar rezervimin dhe për të kontrolluar hyrjen në aktivitet. Konfirmimi dërgohet në email-in tuaj.",
+      "emailBody": "Kur formularët dërgohen, klubi merr një njoftim me email në adresën e tij zyrtare."
     },
     "media": {
       "title": "Qendra për median",

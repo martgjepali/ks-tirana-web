@@ -84,7 +84,7 @@ export default async function EntryPage({ params, searchParams }: { params: Prom
   const row: Row = rows?.[0] ?? {};
   return (
     <>
-      <PageHeader title={id ? String(row[section.name]) : `Shto ${section.singular.toLocaleLowerCase("sq")}`} back={{ href: `/admin/${key}`, label: section.title }} />
+      <PageHeader title={id ? String(row[section.name] ?? `${section.singular} #${id}`) : `Shto ${section.singular.toLocaleLowerCase("sq")}`} back={{ href: `/admin/${key}`, label: section.title }} />
       <Notice ok={sp.ok} error={sp.gabim} />
       <div className="max-w-5xl space-y-5">
         {section.inbox && (

@@ -38,7 +38,7 @@ export function AcademyPrograms({
     <div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="display text-4xl text-[#3d5a80] lg:text-[2.6rem] [:root[data-theme=dark]_&]:text-sky-300">{title}</h2>
+          <h2 className="section-label">{title}</h2>
           <p className="mt-1 text-ink/70">{subtitle}</p>
         </div>
         <div>

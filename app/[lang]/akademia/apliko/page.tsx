@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../../dictionaries";
 import { getPrograms } from "@/lib/data/site";
 import { AcademyForm } from "@/components/AcademyForm";
-import { Reveal } from "@/components/motion/Reveal";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/akademia/apliko">): Promise<Metadata> {
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/akademia/a
 export default async function ApplyPage({ params, searchParams }: PageProps<"/[lang]/akademia/apliko">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, programs] = await Promise.all([getDictionary(lang), getPrograms(lang)]);
+  const [dict, programs, hero] = await Promise.all([getDictionary(lang), getPrograms(lang), getPageHero(lang, "akademia-apliko")]);
   const requested = (await searchParams).programi;
   const selected = programs.find((p) => p.slug === requested);
   const defaultProgram = selected?.slug;
@@ -37,25 +38,16 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <section className="stripes bg-navy-900 text-white">
-        <Reveal className="wrap py-10 lg:py-12">
-          <p className="text-sm font-bold uppercase tracking-wide text-sky-300">
-            <Link href={`/${lang}/akademia`} className="hover:text-white">
-              {f.eyebrow}
-            </Link>
-          </p>
-          <h1 className="display mt-4 text-4xl normal-case lg:text-[3.25rem]">{f.title}</h1>
-        </Reveal>
-      </section>
+      <PageHero crumbs={[{ label: dict.nav.academy, href: `/${lang}/akademia` }, { label: f.title }]} title={f.title} hero={hero} />
 
       <section className="bg-paper py-6 lg:py-8">
         <div className="wrap grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-          <div className="border border-line bg-[#eef3fa] p-6 lg:p-8 [:root[data-theme=dark]_&]:bg-surface">
+          <div className="border border-line bg-tint p-6 lg:p-8">
             <AcademyForm dict={dict} lang={lang} programs={programs.map(({ slug, name }) => ({ slug, name }))} defaultProgram={defaultProgram} />
           </div>
           <aside className="space-y-5">
             {selected && (selected.description || programDetails.length > 0) && (
-              <section className="border border-line bg-[#eef3fa] p-6 [:root[data-theme=dark]_&]:bg-surface">
+              <section className="border border-line bg-tint p-6">
                 <h2 className="text-xl font-extrabold text-strong">{selected.name}</h2>
                 {selected.description && <p className="mt-2 whitespace-pre-line text-sm">{selected.description}</p>}
                 {programDetails.length > 0 && (
@@ -70,8 +62,8 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
                 )}
               </section>
             )}
-            {programs.length > 0 && <div className="border border-line bg-[#eef3fa] p-6 [:root[data-theme=dark]_&]:bg-surface">
-              <h2 className="text-2xl font-extrabold text-strong">{f.programs}</h2>
+            {programs.length > 0 && <div className="border border-line bg-tint p-6">
+              <h2 className="display text-2xl text-strong">{f.programs}</h2>
               <ul className="mt-4 space-y-2.5">
                 {programs.map((p) => (
                   <li key={p.slug}>
@@ -87,7 +79,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/[l
               </ul>
             </div>}
             <div className="bg-navy-900 p-6 text-white">
-              <h2 className="text-2xl font-extrabold">{f.after}</h2>
+              <h2 className="display text-2xl">{f.after}</h2>
               <p className="mt-3 text-white/90">{f.afterBody}</p>
             </div>
           </aside>

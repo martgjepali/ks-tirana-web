@@ -6,6 +6,8 @@ import { getMediaPhotos } from "@/lib/data/site";
 import { getSiteSettings } from "@/lib/data/club";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { Icon } from "@/components/Icons";
+import { PageHero } from "@/components/PageHero";
+import { getPageHero } from "@/lib/data/heroes";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/media">) {
@@ -25,7 +27,7 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   // Two photos per discipline, interleaved, so every sport of the club is represented.
-  const [dict, settings, photos] = await Promise.all([getDictionary(lang), getSiteSettings(), getMediaPhotos(lang, 2, 24)]);
+  const [dict, settings, photos, hero] = await Promise.all([getDictionary(lang), getSiteSettings(), getMediaPhotos(lang, 2, 24), getPageHero(lang, "media")]);
   const t = dict.audit.media;
   const resources = [
     { href: settings.mediaKitUrl, label: t.kit }, { href: settings.media.logosUrl, label: t.logos },
@@ -37,20 +39,18 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
   const pressPhone = c.pressPhone || c.phone;
   return (
     <>
-      <section className="stripes bg-navy-900 text-white"><div className="wrap py-12 lg:py-16">
-        <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-6xl">{t.title}</h1>
-        <p className="mt-4 max-w-xl text-white/90">{t.description}</p>
-      </div></section>
-      <div className="wrap space-y-10 py-8 lg:py-12">
+      <PageHero title={t.title} body={t.description} hero={hero}>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/${lang}/lajme?filtri=press`} className="btn btn-primary">{t.press}<Icon name="arrowRight" className="h-4 w-4" /></Link>
-          <a href={`mailto:${pressEmail}`} className="btn btn-ghost">{t.pressContact}</a>
+          <Link href={`/${lang}/lajme?filtri=press`} className="btn btn-white">{t.press}<Icon name="arrowRight" className="h-4 w-4" /></Link>
+          <a href={`mailto:${pressEmail}`} className="btn btn-outline-light">{t.pressContact}</a>
         </div>
+      </PageHero>
+      <div className="wrap space-y-12 py-10 lg:py-14">
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           {/* Official logo */}
           <section aria-labelledby="logoja">
-            <h2 id="logoja" className="mb-4 text-2xl font-extrabold text-strong">{t.logoTitle}</h2>
+            <h2 id="logoja" className="section-label mb-5">{t.logoTitle}</h2>
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {LOGOS.map((logo) => (
                 <li key={logo.key} className="flex flex-col bg-surface p-5">
@@ -68,7 +68,7 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
 
           {/* Media contact */}
           <section aria-labelledby="kontakti" className="flex flex-col justify-center gap-3 bg-navy-800 p-6 text-white">
-            <h2 id="kontakti" className="text-2xl font-extrabold">{t.contactTitle}</h2>
+            <h2 id="kontakti" className="display text-3xl">{t.contactTitle}</h2>
             <p className="text-sm text-white/80">{t.contactBody}</p>
             {c.pressName && (
               <p>
@@ -89,7 +89,7 @@ export default async function MediaCentre({ params }: PageProps<"/[lang]/media">
           {resources.map(({ href, label }) => <li key={label}><a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 py-3 font-semibold text-blue-600 hover:underline"><Icon name="download" className="h-5 w-5" />{label}</a></li>)}
         </ul>}
         {photos.length > 0 && <section id="fotot" className="scroll-mt-28">
-          <h2 className="text-2xl font-extrabold text-strong">{t.photos}</h2>
+          <h2 className="section-label">{t.photos}</h2>
           <p className="mb-4 mt-2 text-sm text-ink/70">{t.photosBody}</p>
           <PhotoGallery photos={photos} labels={dict.sports.lightbox} />
         </section>}

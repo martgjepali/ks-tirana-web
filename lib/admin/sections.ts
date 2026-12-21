@@ -18,7 +18,7 @@ export type FieldSpec = {
   scoped?: boolean;
 };
 
-type Column = { key: string; label: string; kind?: "published" | "date" | "news" | "status"; options?: Options };
+type Column = { key: string; label: string; kind?: "published" | "date" | "news" | "status" | "thumb"; options?: Options };
 export type Section = {
   title: string;
   singular: string;
@@ -29,6 +29,8 @@ export type Section = {
   list: string;
   inbox?: { fields: Column[] };
   filters?: ("discipline" | "search" | "status")[];
+  /** Column values every row of this section has (a filtered view of a shared table). */
+  fixed?: Record<string, string>;
 };
 
 export const APPLICATION_STATUSES = [
@@ -116,15 +118,27 @@ const sections: Record<string, Section> = {
     fields: [
       pair("title", "Titulli (i madh)", true, "text"), pair("subtitle", "Nëntitulli", false, "text"),
       pair("tagline", "Slogani", false, "text"), pair("body", "Përshkrimi"),
-      { key: "photo_id", label: "Fotoja panoramike", kind: "photo", upload: true },
+      { key: "photo_id", label: "Fotoja panoramike", kind: "photo", upload: true, hint: "Ngarkoni një foto të re ose zgjidhni një nga biblioteka. Më mirë horizontale, të paktën 2000 px e gjerë." },
       pair("cta1_label", "Butoni 1: teksti", false, "text"),
       { key: "cta1_href", label: "Butoni 1: lidhja", hint: "P.sh. /sportet, /kalendari, /akademia/apliko ose https://…" },
       pair("cta2_label", "Butoni 2: teksti", false, "text"),
       { key: "cta2_href", label: "Butoni 2: lidhja", hint: "Lëreni bosh për një buton të vetëm." },
       order, published(true),
     ],
-    columns: [{ key: "title_sq", label: "Titulli" }, { key: "sort_order", label: "Rendi" }, publication],
-    list: "SELECT t.id, t.title_sq, t.sort_order, t.is_published FROM hero_slides t ORDER BY t.sort_order, t.id",
+    columns: [{ key: "title_sq", label: "Titulli" }, { key: "photo", label: "Fotoja", kind: "thumb" }, { key: "sort_order", label: "Rendi" }, publication],
+    list: `SELECT t.id, t.title_sq, ph.storage_key AS photo, t.sort_order, t.is_published
+      FROM hero_slides t LEFT JOIN photos ph ON ph.id = t.photo_id ORDER BY t.sort_order, t.id`,
+  },
+  karuseli: {
+    title: "Karuseli i historisë në faqen kryesore", singular: "Foto e karuselit", table: "home_gallery", name: "caption_sq",
+    fields: [
+      { key: "photo_id", label: "Fotoja", kind: "photo", upload: true, hint: "Ngarkoni një foto të re ose zgjidhni një nga biblioteka." },
+      pair("caption", "Përshkrimi i fotos", false, "text"),
+      order, published(true),
+    ],
+    columns: [{ key: "photo", label: "Fotoja", kind: "thumb" }, { key: "caption_sq", label: "Përshkrimi" }, { key: "sort_order", label: "Rendi" }, publication],
+    list: `SELECT t.id, ph.storage_key AS photo, t.caption_sq, t.sort_order, t.is_published
+      FROM home_gallery t LEFT JOIN photos ph ON ph.id = t.photo_id ORDER BY t.sort_order, t.id`,
   },
   popup: {
     title: "Pop-up promocional", singular: "Pop-up", table: "promo_popups", name: "title_sq",
@@ -248,7 +262,7 @@ const sections: Record<string, Section> = {
     list: "SELECT t.id, t.name, t.sort_order, t.is_published FROM partners t ORDER BY t.sort_order, t.id",
   },
   historia: {
-    title: "Historia e klubit", singular: "Hyrje historike", table: "history_entries", name: "title_sq",
+    title: "Historia Bardheblu: kronologjia, trofetë, legjendat", singular: "Hyrje historike", table: "history_entries", name: "title_sq",
     fields: [
       { key: "kind", label: "Lloji", kind: "select", options: HISTORY_KINDS, initial: "milestone", required: true },
       { key: "year_label", label: "Viti / periudha", hint: "P.sh. 1920 ose 1952–1963. Te legjendat: disiplina." },
@@ -260,6 +274,19 @@ const sections: Record<string, Section> = {
     ],
     columns: [{ key: "title_sq", label: "Titulli" }, { key: "kind", label: "Lloji", options: HISTORY_KINDS }, { key: "year_label", label: "Viti" }, publication],
     list: "SELECT t.id, t.title_sq, t.kind, t.year_label, t.is_published FROM history_entries t ORDER BY t.kind, t.sort_year NULLS LAST, t.sort_order, t.id",
+  },
+  "fotot-historike": {
+    title: "Fotot historike", singular: "Foto historike", table: "history_entries", name: "title_sq", fixed: { kind: "archive" },
+    fields: [
+      { key: "image_url", label: "Fotoja historike", kind: "image", required: true, hint: "JPG ose PNG. Shfaqet bardhezi në faqen Historia dhe në karuselin e historisë në faqen kryesore." },
+      { key: "year_label", label: "Viti / periudha", required: true, hint: "P.sh. 1937 ose 1952–1963." },
+      { key: "sort_year", label: "Viti për renditjen", kind: "number", min: 1800, max: 2100, hint: "Fotot renditen sipas këtij viti." },
+      pair("title", "Titulli", true, "text"), pair("body", "Përshkrimi (opsional)"),
+      { key: "source", label: "Burimi", hint: "P.sh. arkivi i klubit." },
+      order, published(true),
+    ],
+    columns: [{ key: "image_url", label: "Fotoja", kind: "thumb" }, { key: "title_sq", label: "Titulli" }, { key: "year_label", label: "Viti" }, publication],
+    list: "SELECT t.id, t.image_url, t.title_sq, t.year_label, t.is_published FROM history_entries t WHERE t.kind = 'archive' ORDER BY t.sort_year NULLS LAST, t.sort_order, t.id",
   },
   projektet: {
     title: "Marrëdhëniet ndërkombëtare & projektet", singular: "Projekt", table: "projects", name: "title_sq",
@@ -296,5 +323,7 @@ export function detailSql(section: Section) {
     : section.table === "ticket_bookings" ? [`concat(to_char(f.starts_at AT TIME ZONE 'Europe/Tirane', 'DD.MM.YYYY HH24:MI'), ' · ', coalesce(f.event_name, 'KS Tirana – ' || f.opponent)) AS event`] : [];
   const join = section.table === "academy_applications" ? `${withDiscipline} LEFT JOIN academy_programs a ON a.id = t.program_id`
     : section.table === "ticket_bookings" ? "JOIN fixtures f ON f.id = t.fixture_id" : "";
-  return `SELECT ${["t.*", ...times, ...extras].join(", ")} FROM ${section.table} t ${join} WHERE t.id = $1`;
+  // Constants from this file (e.g. kind = 'archive'), never user input.
+  const fixed = Object.entries(section.fixed ?? {}).map(([key, value]) => ` AND t.${key} = '${value}'`).join("");
+  return `SELECT ${["t.*", ...times, ...extras].join(", ")} FROM ${section.table} t ${join} WHERE t.id = $1${fixed}`;
 }

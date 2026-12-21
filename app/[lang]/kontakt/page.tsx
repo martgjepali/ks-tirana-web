@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "../dictionaries";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icons";
-import { Reveal } from "@/components/motion/Reveal";
+import { PageHero } from "@/components/PageHero";
 import { CLUB_NAME, SOCIAL_LABELS, type SocialName } from "@/lib/club";
 import { getSiteSettings } from "@/lib/data/club";
+import { getPageHero } from "@/lib/data/heroes";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/kontakt">): Promise<Metadata> {
@@ -20,7 +21,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const sp = await searchParams;
-  const [dict, settings] = await Promise.all([getDictionary(lang), getSiteSettings()]);
+  const [dict, settings, hero] = await Promise.all([getDictionary(lang), getSiteSettings(), getPageHero(lang, "kontakt")]);
   const c = dict.contact;
   const CLUB_INFO = { name: CLUB_NAME, ...settings.contact };
   const socials = (Object.keys(SOCIAL_LABELS) as SocialName[]).filter((k) => settings.socials[k]);
@@ -36,23 +37,17 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <section className="stripes bg-blue-500 text-white">
-        <Reveal className="wrap py-10 lg:py-14">
-          <p className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white/85">{c.eyebrow}</p>
-          <h1 className="display mt-2 text-6xl normal-case lg:text-[5.5rem]">{c.title}</h1>
-          <p className="mt-5 text-lg text-white/90">{c.subtitle}</p>
-        </Reveal>
-      </section>
+      <PageHero eyebrow={c.eyebrow} title={c.title} body={c.subtitle} hero={hero} />
 
       <section className="bg-paper py-8 lg:py-12">
         <div className="wrap grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-          <div className="border border-line bg-[#eef3fa] p-6 lg:p-8 [:root[data-theme=dark]_&]:bg-surface">
-            <h2 className="mb-5 text-3xl text-strong lg:text-4xl">{c.formTitle}</h2>
+          <div className="border border-line bg-tint p-6 lg:p-8">
+            <h2 className="section-label mb-6">{c.formTitle}</h2>
             <ContactForm dict={dict} lang={lang} defaultSubject={defaultSubject} />
           </div>
 
           <div className="space-y-5">
-            <div className="bg-[#eef3fa] p-7 [:root[data-theme=dark]_&]:bg-surface">
+            <div className="bg-tint p-7">
               <h2 className="text-4xl text-strong">{CLUB_INFO.name}</h2>
               <p className="mt-3 text-sm font-bold text-blue-500">{c.labels.address}</p>
               <p className="text-lg font-bold text-strong">{CLUB_INFO.venue}</p>

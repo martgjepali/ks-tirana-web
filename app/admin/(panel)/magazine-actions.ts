@@ -68,3 +68,19 @@ export async function editMagazinePage(issueId: number, pageId: number, action: 
     if (deletedUrl) await removeUpload(deletedUrl);
   });
 }
+
+/** Removes every page of an issue (before its pages are made again from a new PDF). */
+export async function clearMagazinePages(issueId: number) {
+  await requireStaff();
+  try {
+    const urls = await transaction(async (client) => {
+      await client.query("SELECT id FROM magazine_issues WHERE id = $1 FOR UPDATE", [issueId]);
+      const { rows } = await client.query<{ image_url: string }>("DELETE FROM magazine_pages WHERE issue_id = $1 RETURNING image_url", [issueId]);
+      return rows.map((r) => r.image_url);
+    });
+    await Promise.all(urls.map(removeUpload));
+    return {};
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}

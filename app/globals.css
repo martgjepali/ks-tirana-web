@@ -16,6 +16,7 @@
   --color-paper: #ffffff;
   --color-surface: #eff1f7;
   --color-surface-2: #e6eaf2;
+  --color-tint: #eef3fa; /* light blue panels: forms, info boxes, sponsor band */
   --color-line: #dde3ee;
   --color-line-dark: #223154;
   /* Semantic tokens that flip in dark mode */
@@ -37,6 +38,7 @@
   --color-paper: #07142b;
   --color-surface: #0c1d3a;
   --color-surface-2: #112549;
+  --color-tint: #0c1d3a;
   --color-line: #1f3459;
   --color-card: #0e2142;
   --color-strong: #d9e5ff;
@@ -60,6 +62,7 @@
   --color-paper: var(--color-paper);
   --color-surface: var(--color-surface);
   --color-surface-2: var(--color-surface-2);
+  --color-tint: var(--color-tint);
   --color-line: var(--color-line);
   --color-line-dark: var(--color-line-dark);
   --color-card: var(--color-card);
